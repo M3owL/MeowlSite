@@ -205,9 +205,9 @@ enabled on `reviews`, `projects`, `invite_codes` and `admin_users`, and that the
 
 Expected tables:
 
-- `reviews` — `nickname`, `role`, `game_title`, `discord_username`, `avatar_url`, `review_text`, `ratings` (jsonb), `published`, `created_at`
+- `reviews` — `nickname`, `role`, `game_title`, `discord_username`, `email`, `avatar_url`, `review_text`, `ratings` (jsonb), `published`, `created_at`
 - `projects` — `title`, `steam_url`, `details`, `work_scope` (text[]), `report_seed`, `bg_url`, `logo_url`, `pinned`, `sort_order`, `pinned_reviews` (jsonb), `bg_offset_x/y`, `logo_offset_x/y`
-- `invite_codes` — `code`, `nickname`, `role`, `game_title`, `discord_username`, `avatar_url`, `used`
+- `invite_codes` — `code`, `nickname`, `role`, `game_title`, `discord_username`, `email`, `avatar_url`, `used`, `used_at`
 - `admin_users` — `user_id`
 
 RPCs used by the public review flow: `get_invite_code_preview(input_code)`,
@@ -224,6 +224,20 @@ Migrations live in `supabase/`. Run them in the dashboard's SQL Editor.
 - `03-project-work-scope.sql` — stores the work-area selections used to create
   each project's generated report. Run this once before saving project edits
   from the updated admin form.
+- `04-invite-email.sql` — adds `email` to `invite_codes` and `reviews`, a
+  partial unique index that allows only one *pending* invite per address, and
+  recreates `submit_review_with_code` so the address survives redemption.
+  Requires **Add person** in the admin panel. Safe to re-run.
+
+### Adding people who are not on Discord
+
+**Add person** in the admin panel creates an invite row from a name and an
+optional email, and shows the single-use code. There is no mail service wired
+into this project, so nothing is sent automatically — copy the code and send it
+yourself. If you want the site to email the code, that needs a server-side
+function holding the `service_role` key (Supabase Edge Function or similar);
+it cannot be done from the browser, because the publishable key must never be
+able to mint auth users or send mail.
 
 ---
 

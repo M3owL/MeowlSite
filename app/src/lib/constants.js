@@ -170,35 +170,54 @@ export const RATE_NOTES = {
 
 // ------------------------------------------------------------- samples
 
-/** Illustrative examples written for this site; the machine draft is simulated. */
+/**
+ * Worked examples shown on the About page and in the Services panel.
+ *
+ * These are written for this site, not lifted from a client build -- they are
+ * labelled "illustrative" in the UI and must stay that way. Each one targets a
+ * different problem, because "I can translate a sentence" is not what a studio
+ * is buying: a UI string has to survive markup and variables, dialogue has to
+ * carry a voice, and proofreading has to name the fault precisely.
+ */
 export const SAMPLES = [
   {
-    id: 'translation',
-    label: 'Translation',
-    source: 'The guards change shifts at dawn. Until then, stay out of sight.',
-    target: 'O świcie zmienia się warta. Do tego czasu nie daj się zauważyć.',
+    id: 'dialogue',
+    label: 'Dialogue',
+    source: 'You again? I told you the road stays closed until the thaw.',
+    target: 'Znowu ty? Mówiłam, że droga będzie zamknięta do odwilży.',
+    note:
+      'The speaker is a guard who has already said this twice. „Mówiłam” keeps the tired repetition; a neutral „Informowałam” would turn a warning into a memo.',
+  },
+  {
+    id: 'interface',
+    label: 'UI string',
+    source: 'Press [E] to board the ferry. {Fare} zł is taken from your purse.',
+    target: 'Naciśnij [E], aby wejść na prom. Z sakiewki zostanie pobrane {Fare} zł.',
+    note:
+      'The key prompt, the {Fare} variable and the currency suffix are all preserved verbatim. Polish puts the amount before the verb, so the sentence is rebuilt around the variable rather than translated word for word.',
   },
   {
     id: 'proofreading',
     label: 'Proofreading',
-    source: 'The patrol is on our heels. Head for the mill.',
+    source: 'Your inventory is full. Drop an item to pick this up.',
     machine: [
-      { text: 'Patrol ' },
-      { text: 'jest na naszych piętach', changed: true },
+      { text: 'Twój ekwipunek ' },
+      { text: 'jest pełny', changed: true },
       { text: '. ' },
-      { text: 'Kieruj się', changed: true },
-      { text: ' do młyna.' },
+      { text: 'Upuść', changed: true },
+      { text: ' przedmiot, aby to podnieść.' },
     ],
     corrected: [
-      { text: 'Patrol ' },
-      { text: 'depcze nam po piętach', changed: true },
+      { text: 'Ekwipunek ' },
+      { text: 'jest pełny', changed: true },
       { text: '. ' },
-      { text: 'Ruszaj', changed: true },
-      { text: ' do młyna.' },
+      { text: 'Wyrzuć', changed: true },
+      { text: ' coś, żeby to podnieść.' },
     ],
     changes: [
-      '“Depcze nam po piętach” is the natural Polish idiom for “on our heels”.',
-      '“Ruszaj” carries the urgency of the command better than the neutral “kieruj się”.',
+      '„Upuść” means to drop something by accident. The button throws an item away on purpose, so the verb has to be „wyrzuć”.',
+      '„Aby” is correct but bookish; a HUD prompt reads faster with „żeby”.',
+      '„Twój ekwipunek” adds a possessive Polish does not need in a prompt — the player knows whose bag it is.',
     ],
   },
 ];

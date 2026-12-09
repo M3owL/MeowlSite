@@ -13,6 +13,7 @@ import AdminTab from './tabs/AdminTab';
 import LoginModal from './modals/LoginModal';
 import InviteCodeModal from './modals/InviteCodeModal';
 import GenerateCodeModal from './modals/GenerateCodeModal';
+import AddPersonModal from './modals/AddPersonModal';
 import ReviewFormModal from './modals/ReviewFormModal';
 import ProjectFormModal from './modals/ProjectFormModal';
 import { getSupabase, describeError } from './lib/supabase';
@@ -454,6 +455,7 @@ export default function App() {
                   onToast={setToast}
                   openReviewModal={(review) => openModal('reviewForm', review)}
                   openGenerateModal={() => openModal('generateCode')}
+                  openAddPersonModal={() => openModal('addPerson')}
                 />
               )}
             </div>
@@ -494,6 +496,14 @@ export default function App() {
             closeModal();
             await loadInviteCodes();
           }}
+        />
+      )}
+
+      {modal.type === 'addPerson' && (
+        <AddPersonModal
+          onClose={closeModal}
+          onToast={setToast}
+          onCreated={loadInviteCodes}
         />
       )}
 

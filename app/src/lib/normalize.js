@@ -47,6 +47,7 @@ export function normalizeReview(row) {
     role: str(row.role),
     pfp: str(row.pfp ?? row.avatar_url),
     discord: str(row.discord ?? row.discord_username),
+    email: str(row.email),
     text: str(row.text ?? row.review_text),
     date: str(row.date ?? row.created_at),
     game_title: str(row.game_title),
@@ -64,6 +65,7 @@ export function normalizeCode(row) {
     role: str(row.role),
     pfp: str(row.pfp ?? row.avatar_url),
     discord: str(row.discord ?? row.discord_username),
+    email: str(row.email),
     game_title: str(row.game_title),
     used: Boolean(row.used),
   };

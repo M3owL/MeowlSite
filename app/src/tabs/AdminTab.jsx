@@ -3,6 +3,7 @@ import ReviewCard from '../components/ReviewCard';
 import Reveal from '../components/ui/Reveal';
 import { avatarFallback } from '../lib/format';
 import { getSupabase } from '../lib/supabase';
+import { copyText } from '../lib/clipboard';
 
 /** Inline icons -- 16px, stroke="currentColor", no Unicode glyphs anywhere. */
 function IconPlus() {
@@ -72,6 +73,7 @@ export default function AdminTab({
   onToast,
   openReviewModal,
   openGenerateModal,
+  openAddPersonModal,
 }) {
   const [busy, setBusy] = useState(false);
   const [metricForm, setMetricForm] = useState(() => ({
@@ -99,6 +101,7 @@ export default function AdminTab({
 
   const deleteReview = async (id) => {
     if (!window.confirm('Delete this feedback permanently?')) return;
+    if (!client) return onError('Could not connect to Supabase.');
     setBusy(true);
     const { error } = await client.from('reviews').delete().eq('id', id);
     setBusy(false);
@@ -108,6 +111,7 @@ export default function AdminTab({
   };
 
   const togglePublish = async (id, published) => {
+    if (!client) return onError('Could not connect to Supabase.');
     setBusy(true);
     const { error } = await client.from('reviews').update({ published }).eq('id', id);
     setBusy(false);
@@ -116,44 +120,40 @@ export default function AdminTab({
     onToast(published ? 'Published.' : 'Hidden.');
   };
 
+  /**
+   * Deleting is scoped to `used = false`, so revoking a code that was redeemed
+   * between page load and the click removes nothing. The old version reported
+   * success regardless, which is a lie the admin cannot detect.
+   */
   const revokeCode = async (id) => {
     if (!window.confirm('Revoke this invite code?')) return;
+    if (!client) return onError('Could not connect to Supabase.');
     setBusy(true);
-    const { error } = await client
+    const { data, error } = await client
       .from('invite_codes')
       .delete()
       .eq('id', id)
-      .eq('used', false);
+      .eq('used', false)
+      .select('id');
     setBusy(false);
     if (error) return onError(error.message);
+
     await reloadCodes();
+
+    if (!data || data.length === 0) {
+      return onError('That code was already used and cannot be revoked.');
+    }
     onToast('Code revoked.');
   };
 
   /**
    * The code is the one thing an admin actually has to hand over, so it gets a
-   * copy button. `navigator.clipboard` needs a secure context; the textarea
-   * path covers a plain-http preview.
+   * copy button.
    */
   const copyCode = async (code) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(code);
-      } else {
-        const area = document.createElement('textarea');
-        area.value = code;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand('copy');
-        document.body.removeChild(area);
-      }
-      onToast(`Code ${code} copied.`);
-    } catch {
-      onError('Could not copy the code. Select it manually.');
-    }
+    const ok = await copyText(code);
+    if (ok) onToast(`Code ${code} copied.`);
+    else onError('Could not copy the code. Select it manually.');
   };
 
   return (
@@ -165,14 +165,19 @@ export default function AdminTab({
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => openReviewModal(null)} className="btn-primary">
+          <button type="button" onClick={openAddPersonModal} className="btn-primary">
+            <IconPlus />
+            Add person
+          </button>
+
+          <button type="button" onClick={() => openReviewModal(null)} className="btn-ghost">
             <IconPlus />
             Add review
           </button>
 
           <button type="button" onClick={openGenerateModal} className="btn-ghost">
             <IconPlus />
-            Generate Code
+            Generate code
           </button>
         </div>
       </div>
@@ -227,13 +232,23 @@ export default function AdminTab({
         </form>
       </Reveal>
 
-      {inviteCodes.length > 0 && (
-        <Reveal as="section" className="mb-10">
-          <div className="mb-4 flex items-center gap-3">
-            <h3 className="text-h3">Active Invite Codes</h3>
-            <span className="chip">{inviteCodes.length}</span>
+      <Reveal as="section" className="mb-10">
+          <div className="mb-2 flex items-center gap-3">
+            <h3 className="text-h3">People &amp; invite codes</h3>
+            {inviteCodes.length > 0 && <span className="chip">{inviteCodes.length}</span>}
           </div>
 
+          <p className="mb-4 max-w-2xl text-caption text-muted">
+            Each person holds one unused code. Add person is for clients you reach by email;
+            Generate code is the same thing with Discord details attached. Codes are not emailed
+            automatically — copy one and send it yourself.
+          </p>
+
+          {inviteCodes.length === 0 ? (
+            <div className="panel py-10 text-center text-body text-muted">
+              No pending invites. Use Add person to create one.
+            </div>
+          ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {inviteCodes.map((item) => (
               <div key={item.id} className="card-interactive lift group flex flex-col gap-4 p-4">
@@ -288,17 +303,22 @@ export default function AdminTab({
                   </button>
                 </div>
 
-                {(item.game_title || item.discord) && (
+                {(item.game_title || item.discord || item.email) && (
                   <div className="flex flex-wrap gap-2">
                     {item.game_title && <span className="chip-accent">{item.game_title}</span>}
                     {item.discord && <span className="chip font-mono">{item.discord}</span>}
+                    {item.email && (
+                      <span className="chip max-w-full truncate font-mono" title={item.email}>
+                        {item.email}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
             ))}
           </div>
+          )}
         </Reveal>
-      )}
 
       <Reveal as="section" className="mb-12">
         <div className="mb-4 flex items-center gap-3">
