@@ -493,6 +493,12 @@ expect(
 
 expect('footer', render('Footer', <Footer />), '_m3owl');
 expect(
+  'footer carries the build version and update date',
+  render('Footer', <Footer />),
+  'v2.0.0',
+  'Updated',
+);
+expect(
   'footer links navigate',
   render('Footer', <Footer onNavigate={noop} />),
   '_m3owl',
