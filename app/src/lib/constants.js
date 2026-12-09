@@ -7,6 +7,19 @@
 
 // ------------------------------------------------------------------ brand
 
+/**
+ * Version and build stamp shown in the footer.
+ *
+ * Both are replaced by Vite at build time (see the `define` block in
+ * vite.config.js), so the version can never disagree with package.json. The
+ * `typeof` guards keep the module importable in a plain Node context, where
+ * those identifiers do not exist -- the render tests import this file.
+ */
+export const SITE_META = {
+  version: typeof __APP_VERSION__ === 'undefined' ? 'dev' : __APP_VERSION__,
+  builtAt: typeof __APP_BUILT_AT__ === 'undefined' ? null : __APP_BUILT_AT__,
+};
+
 export const BRAND = {
   name: 'Jakub Kłapot',
   /** Discord display handle. Kept as-is: it is a real account, not a brand. */

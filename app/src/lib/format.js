@@ -11,6 +11,26 @@ export function formatDate(value) {
   });
 }
 
+/**
+ * "9 Dec 2026" from an ISO timestamp.
+ *
+ * Fixed to UTC on purpose: a build stamped 23:40 UTC would otherwise read as
+ * the next day for anyone east of Greenwich, and the same deploy would show
+ * two different dates depending on who is looking at it.
+ */
+export function formatBuildStamp(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+
+  return date.toLocaleDateString('en-GB', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export function calculateAverageRating(ratings) {
   if (!Array.isArray(ratings) || ratings.length === 0) return 0;
 

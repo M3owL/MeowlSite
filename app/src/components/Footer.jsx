@@ -1,4 +1,5 @@
-import { BRAND, CONTACT, NAV_TABS } from '../lib/constants';
+import { BRAND, CONTACT, NAV_TABS, SITE_META } from '../lib/constants';
+import { formatBuildStamp } from '../lib/format';
 
 function scrollBehavior() {
   if (typeof window === 'undefined' || !window.matchMedia) return 'auto';
@@ -7,6 +8,9 @@ function scrollBehavior() {
 
 export default function Footer({ onNavigate }) {
   const year = new Date().getFullYear();
+  const buildDate = formatBuildStamp(SITE_META.builtAt);
+  const builtAtTitle = SITE_META.builtAt ? `Build ${SITE_META.builtAt}` : 'Development build';
+
   const goToTop = () => {
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
@@ -44,7 +48,14 @@ export default function Footer({ onNavigate }) {
             Back to top ↑
           </button>
         </div>
-        <p className="mt-8 font-mono text-xs text-faint">© {year} {BRAND.name} · {BRAND.handle}</p>
+        <div className="mt-8 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-xs text-faint">© {year} {BRAND.name} · {BRAND.handle}</p>
+
+          <p className="font-mono text-xs text-faint" title={builtAtTitle}>
+            v{SITE_META.version}
+            {buildDate && <span> · Updated {buildDate}</span>}
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -1,9 +1,20 @@
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const repoRoot = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Version and build stamp, injected at build time.
+ *
+ * Read from package.json rather than hand-maintained in constants.js: a version
+ * string that lives in two places drifts, and the footer is exactly where a
+ * stale one becomes visible to visitors. The timestamp is the moment of the
+ * build, which is the honest meaning of "last updated" for a static site.
+ */
+const pkg = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
 
 /**
  * The Vite app lives in ./app so that the repository root stays free for the
@@ -35,6 +46,10 @@ export default defineConfig({
   root: 'app',
   base: BASE,
   plugins: [react()],
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_BUILT_AT__: JSON.stringify(new Date().toISOString()),
+  },
   build: {
     outDir: path.resolve(repoRoot, 'dist'),
     emptyOutDir: true,
