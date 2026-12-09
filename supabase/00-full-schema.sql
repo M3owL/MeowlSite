@@ -502,7 +502,7 @@ begin
     trim(input_review_text),
     code_row.avatar_url,
     coalesce(input_ratings, '[]'::jsonb),
-    false              -- stays hidden until approved in the admin panel
+    false              -- stays hidden until you approve it in the admin panel
   )
   returning id into new_id;
 
