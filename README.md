@@ -215,6 +215,10 @@ RPCs used by the public review flow: `get_invite_code_preview(input_code)`,
 
 Migrations live in `supabase/`. Run them in the dashboard's SQL Editor.
 
+- `00-full-schema.sql` — **the whole database in one idempotent file**: tables,
+  every column the client writes, RLS policies, storage policies, realtime
+  publication, triggers and both RPCs. Use this to rebuild a project or to
+  repair one that has drifted. Safe to re-run.
 - `01-fix-ambiguous-submit-rpc.sql` — drops duplicate overloads of
   `submit_review_with_code` that caused
   *"Could not choose the best candidate function"*. Safe to re-run.
