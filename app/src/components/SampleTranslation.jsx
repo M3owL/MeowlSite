@@ -71,9 +71,20 @@ export default function SampleTranslation({ initialSampleId = SAMPLES[0]?.id }) 
             </div>
           </div>
         ) : (
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            <TextPanel label={COPY.sourceLabel}>{active.source}</TextPanel>
-            <TextPanel label={COPY.targetLabel} accent>{active.target}</TextPanel>
+          <div className="mt-6 space-y-4">
+            <div className="grid gap-4 lg:grid-cols-2">
+              <TextPanel label={COPY.sourceLabel}>{active.source}</TextPanel>
+              <TextPanel label={COPY.targetLabel} accent>{active.target}</TextPanel>
+            </div>
+
+            {active.note && (
+              <div className="rounded-xl border border-line bg-surface/60 p-5 sm:p-6">
+                <p className="text-caption font-semibold uppercase tracking-wide text-accent">
+                  Why this reads the way it does
+                </p>
+                <p className="mt-3 text-body text-muted">{active.note}</p>
+              </div>
+            )}
           </div>
         )}
       </div>

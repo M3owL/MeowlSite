@@ -29,6 +29,7 @@ import ProjectFormModal from '../src/modals/ProjectFormModal';
 import InviteCodeModal from '../src/modals/InviteCodeModal';
 import ReviewFormModal from '../src/modals/ReviewFormModal';
 import GenerateCodeModal from '../src/modals/GenerateCodeModal';
+import AddPersonModal from '../src/modals/AddPersonModal';
 import LoginModal from '../src/modals/LoginModal';
 
 let passed = 0;
@@ -379,6 +380,81 @@ expect(
   'Remember me',
 );
 
+// --- adding a person who is not on Discord --------------------------------
+// The email field must be optional and labelled as such; the name must be the
+// only required input, and the copy has to say the code is not emailed.
+expect(
+  'add person modal',
+  render('AddPersonModal', <AddPersonModal onClose={noop} onCreated={noop} onToast={noop} />),
+  'Add person',
+  'For clients who are not on Discord',
+  'Name',
+  'Email',
+  'Optional. Used to identify them and to stop duplicate invites.',
+  'Add person',
+);
+
+const personCard = render(
+  'AdminTab with an email-only person',
+  <AdminTab
+    reviews={[]}
+    inviteCodes={[
+      {
+        id: 'c1',
+        code: 'K7M2QP',
+        nickname: 'Anna Nowak',
+        role: '',
+        pfp: '',
+        discord: '',
+        email: 'anna@studio.com',
+        game_title: 'Sauna Simulator',
+        used: false,
+      },
+    ]}
+    reloadReviews={noop}
+    reloadCodes={noop}
+    onError={noop}
+    onToast={noop}
+    openReviewModal={noop}
+    openGenerateModal={noop}
+    openAddPersonModal={noop}
+  />,
+);
+expect('admin card shows the email-only person', personCard, 'K7M2QP', 'Anna Nowak', 'anna@studio.com');
+
+// A redeemed invite must be visibly spent, not silently revocable.
+const usedCard = render(
+  'AdminTab with a used invite',
+  <AdminTab
+    reviews={[]}
+    inviteCodes={[
+      {
+        id: 'c2',
+        code: 'H4XW9R',
+        nickname: 'DevErik',
+        role: 'Developer',
+        pfp: '',
+        discord: 'deverik',
+        email: '',
+        game_title: 'ShantyTown',
+        used: true,
+      },
+    ]}
+    reloadReviews={noop}
+    reloadCodes={noop}
+    onError={noop}
+    onToast={noop}
+    openReviewModal={noop}
+    openGenerateModal={noop}
+    openAddPersonModal={noop}
+    showUsed
+    onToggleUsed={noop}
+  />,
+);
+expect('used invite is labelled', usedCard, '>Used<', 'H4XW9R');
+expectNot('used invite cannot be revoked', usedCard, 'aria-label="Revoke code H4XW9R"');
+expect('history toggle offers to hide used rows', usedCard, 'Hide used');
+
 // -------------------------------------------------------------- chrome
 
 // The brand moved from the old M3owL handle to the owner's real name, and the
@@ -431,8 +507,16 @@ expect(
   render('SampleTranslation translation', <SampleTranslation />),
   'Original · English',
   'Translated · Polish',
-  'The guards change shifts at dawn.',
-  'O świcie zmienia się warta.',
+  'I told you the road stays closed until the thaw.',
+  'Mówiłam, że droga będzie zamknięta do odwilży.',
+  'Why this reads the way it does',
+);
+expect(
+  'interface sample keeps the key prompt and the variable',
+  render('SampleTranslation interface', <SampleTranslation initialSampleId="interface" />),
+  'Press [E] to board the ferry.',
+  '{Fare} zł',
+  'Naciśnij [E]',
 );
 expect(
   'proofreading sample marks machine draft and correction',
@@ -440,10 +524,10 @@ expect(
   'Machine translation · Polish',
   'After proofreading · Polish',
   '<del',
-  'jest na naszych piętach',
+  'jest pełny',
+  'Upuść',
   '<ins',
-  'depcze nam po piętach',
-  'Ruszaj',
+  'Wyrzuć',
   'What changed',
 );
 expect(
@@ -454,9 +538,12 @@ expect(
 );
 expect(
   'admin tab',
-  render('AdminTab', <AdminTab reviews={[review]} inviteCodes={[]} reloadReviews={noop} reloadCodes={noop} onError={noop} onToast={noop} openReviewModal={noop} openGenerateModal={noop} />),
+  render('AdminTab', <AdminTab reviews={[review]} inviteCodes={[]} reloadReviews={noop} reloadCodes={noop} onError={noop} onToast={noop} openReviewModal={noop} openGenerateModal={noop} openAddPersonModal={noop} />),
   'Admin Panel',
   'Manage reviews',
+  'Add person',
+  'People &amp; invite codes',
+  'No pending invites. Use Add person to create one.',
 );
 
 // --------------------------------------------------- new in the redesign

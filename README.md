@@ -207,7 +207,7 @@ Expected tables:
 
 - `reviews` — `nickname`, `role`, `game_title`, `discord_username`, `avatar_url`, `review_text`, `ratings` (jsonb), `published`, `created_at`
 - `projects` — `title`, `steam_url`, `details`, `work_scope` (text[]), `report_seed`, `bg_url`, `logo_url`, `pinned`, `sort_order`, `pinned_reviews` (jsonb), `bg_offset_x/y`, `logo_offset_x/y`
-- `invite_codes` — `code`, `nickname`, `role`, `game_title`, `discord_username`, `avatar_url`, `used`
+- `invite_codes` — `code`, `nickname`, `role`, `game_title`, `discord_username`, `email`, `avatar_url`, `used`, `used_at`
 - `admin_users` — `user_id`
 
 RPCs used by the public review flow: `get_invite_code_preview(input_code)`,
@@ -215,15 +215,36 @@ RPCs used by the public review flow: `get_invite_code_preview(input_code)`,
 
 Migrations live in `supabase/`. Run them in the dashboard's SQL Editor.
 
-- `01-fix-ambiguous-submit-rpc.sql` — drops duplicate overloads of
-  `submit_review_with_code` that caused
-  *"Could not choose the best candidate function"*. Safe to re-run.
-- `02-site-metrics.sql` — creates the public portfolio metrics row and RLS
-  policies. Run this once to enable editing completed projects and translated
-  word counts from the admin panel.
-- `03-project-work-scope.sql` — stores the work-area selections used to create
-  each project's generated report. Run this once before saving project edits
-  from the updated admin form.
+**`00-full-schema.sql` is the source of truth.** It is the whole database in one
+idempotent file — tables, every column the client writes, RLS, storage policies,
+realtime publication, triggers and both RPCs. Rebuild or repair with it. The
+numbered files below are history: they are what produced the current live
+database, and 00 already contains all of them. You do not need to run them.
+
+- `00-full-schema.sql` — the whole schema. Safe to re-run.
+- `01-fix-ambiguous-submit-rpc.sql` — the narrow fix for
+  *"Could not choose the best candidate function"*: drops duplicate overloads of
+  `submit_review_with_code` and recreates both RPCs. Only needed if that error
+  is the only thing wrong. Bodies are identical to 00. Safe to re-run.
+- `02-site-metrics.sql` — creates the portfolio metrics row and its policies.
+- `03-project-work-scope.sql` — adds the work-area and report columns.
+
+The `email` column, the partial unique index on pending invites, the
+`site_settings` table and the nullable `invite_codes.role` all live in
+`00-full-schema.sql`; there is no separate migration for them.
+
+### Adding people who are not on Discord
+
+**Add person** in the admin panel creates an invite row from a name and an
+optional email, and shows the single-use code. **Show used** reveals the full
+invite history, including addresses of people who already submitted feedback —
+used rows are never deleted, so the address survives redemption.
+
+There is no mail service wired into this project, so nothing is sent
+automatically — copy the code and send it yourself. If you want the site to
+email the code, that needs a server-side function holding the `service_role`
+key (Supabase Edge Function or similar); it cannot be done from the browser,
+because the publishable key must never be able to send mail or mint users.
 
 ---
 

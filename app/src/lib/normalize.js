@@ -64,6 +64,7 @@ export function normalizeCode(row) {
     role: str(row.role),
     pfp: str(row.pfp ?? row.avatar_url),
     discord: str(row.discord ?? row.discord_username),
+    email: str(row.email),
     game_title: str(row.game_title),
     used: Boolean(row.used),
   };
