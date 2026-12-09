@@ -422,6 +422,39 @@ const personCard = render(
 );
 expect('admin card shows the email-only person', personCard, 'K7M2QP', 'Anna Nowak', 'anna@studio.com');
 
+// A redeemed invite must be visibly spent, not silently revocable.
+const usedCard = render(
+  'AdminTab with a used invite',
+  <AdminTab
+    reviews={[]}
+    inviteCodes={[
+      {
+        id: 'c2',
+        code: 'H4XW9R',
+        nickname: 'DevErik',
+        role: 'Developer',
+        pfp: '',
+        discord: 'deverik',
+        email: '',
+        game_title: 'ShantyTown',
+        used: true,
+      },
+    ]}
+    reloadReviews={noop}
+    reloadCodes={noop}
+    onError={noop}
+    onToast={noop}
+    openReviewModal={noop}
+    openGenerateModal={noop}
+    openAddPersonModal={noop}
+    showUsed
+    onToggleUsed={noop}
+  />,
+);
+expect('used invite is labelled', usedCard, '>Used<', 'H4XW9R');
+expectNot('used invite cannot be revoked', usedCard, 'aria-label="Revoke code H4XW9R"');
+expect('history toggle offers to hide used rows', usedCard, 'Hide used');
+
 // -------------------------------------------------------------- chrome
 
 // The brand moved from the old M3owL handle to the owner's real name, and the

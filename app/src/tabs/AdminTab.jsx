@@ -74,6 +74,8 @@ export default function AdminTab({
   openReviewModal,
   openGenerateModal,
   openAddPersonModal,
+  showUsed = false,
+  onToggleUsed,
 }) {
   const [busy, setBusy] = useState(false);
   const [metricForm, setMetricForm] = useState(() => ({
@@ -233,9 +235,20 @@ export default function AdminTab({
       </Reveal>
 
       <Reveal as="section" className="mb-10">
-          <div className="mb-2 flex items-center gap-3">
+          <div className="mb-2 flex flex-wrap items-center gap-3">
             <h3 className="text-h3">People &amp; invite codes</h3>
             {inviteCodes.length > 0 && <span className="chip">{inviteCodes.length}</span>}
+
+            {onToggleUsed && (
+              <button
+                type="button"
+                onClick={onToggleUsed}
+                aria-pressed={showUsed}
+                className="btn-quiet ml-auto text-caption"
+              >
+                {showUsed ? 'Hide used' : 'Show used'}
+              </button>
+            )}
           </div>
 
           <p className="mb-4 max-w-2xl text-caption text-muted">
@@ -246,7 +259,9 @@ export default function AdminTab({
 
           {inviteCodes.length === 0 ? (
             <div className="panel py-10 text-center text-body text-muted">
-              No pending invites. Use Add person to create one.
+              {showUsed
+                ? 'No invites yet. Use Add person to create one.'
+                : 'No pending invites. Use Add person to create one.'}
             </div>
           ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -275,16 +290,20 @@ export default function AdminTab({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => revokeCode(item.id)}
-                    title="Revoke"
-                    aria-label={`Revoke code ${item.code}`}
-                    className="btn-quiet shrink-0 text-red-300 hover:bg-red-400/20 hover:text-red-200"
-                  >
-                    <IconTrash />
-                  </button>
+                  {item.used ? (
+                    <span className="chip shrink-0">Used</span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => revokeCode(item.id)}
+                      title="Revoke"
+                      aria-label={`Revoke code ${item.code}`}
+                      className="btn-quiet shrink-0 text-red-300 hover:bg-red-400/20 hover:text-red-200"
+                    >
+                      <IconTrash />
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 rounded-lg border border-accent/25 bg-accent/[0.07] px-3 py-2.5">

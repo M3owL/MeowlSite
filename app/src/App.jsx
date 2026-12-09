@@ -36,6 +36,14 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [activeTab, setActiveTab] = useState(DEFAULT_TAB);
   const [modal, setModal] = useState(EMPTY_MODAL);
+  const [showUsedInvites, setShowUsedInvites] = useState(false);
+
+  /**
+   * Realtime callbacks and the reload-after-write handlers live outside the
+   * render cycle, so they read the current filter through a ref rather than a
+   * captured value.
+   */
+  const showUsedRef = useRef(false);
 
   /**
    * Keeps the outgoing tab mounted while it animates away, then swaps in the
@@ -103,15 +111,21 @@ export default function App() {
     });
   }, []);
 
-  const loadInviteCodes = useCallback(async () => {
+  const loadInviteCodes = useCallback(async (includeUsed = false) => {
     const client = getSupabase();
     if (!client) return;
 
-    const { data, error: queryError } = await client
+    let query = client
       .from('invite_codes')
       .select('*')
-      .eq('used', false)
       .order('created_at', { ascending: false });
+
+    // Used rows are kept, not deleted: they are the only record of who was
+    // invited and (for email-only people) the address itself. They are hidden
+    // by default so the panel stays focused on outstanding work.
+    if (!includeUsed) query = query.eq('used', false);
+
+    const { data, error: queryError } = await query;
 
     if (queryError) return setError(describeError(queryError));
 
@@ -203,7 +217,7 @@ export default function App() {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'invite_codes' },
         () => {
-          if (isAdminRef.current) loadInviteCodes();
+          if (isAdminRef.current) loadInviteCodes(showUsedRef.current);
         },
       )
       .subscribe();
@@ -263,11 +277,24 @@ export default function App() {
       return;
     }
 
-    await Promise.all([loadReviews(true), loadProjects(), loadInviteCodes(), loadMetrics()]);
+    await Promise.all([
+      loadReviews(true),
+      loadProjects(),
+      loadInviteCodes(showUsedRef.current),
+      loadMetrics(),
+    ]);
 
     closeModal();
     setActiveTab('admin');
     setToast('Logged in successfully.');
+  };
+
+  /** Switches the invite list between outstanding and full history. */
+  const toggleUsedInvites = () => {
+    const next = !showUsedRef.current;
+    showUsedRef.current = next;
+    setShowUsedInvites(next);
+    loadInviteCodes(next);
   };
 
   const logout = async () => {
@@ -277,6 +304,8 @@ export default function App() {
     setIsAdmin(false);
     isAdminRef.current = false;
     setInviteCodes([]);
+    showUsedRef.current = false;
+    setShowUsedInvites(false);
     setActiveTab(DEFAULT_TAB);
     setToast('Logged out.');
   };
@@ -450,7 +479,9 @@ export default function App() {
                   metrics={metrics}
                   onSaveMetrics={saveMetrics}
                   reloadReviews={() => loadReviews(true)}
-                  reloadCodes={loadInviteCodes}
+                  reloadCodes={() => loadInviteCodes(showUsedRef.current)}
+                  showUsed={showUsedInvites}
+                  onToggleUsed={toggleUsedInvites}
                   onError={setError}
                   onToast={setToast}
                   openReviewModal={(review) => openModal('reviewForm', review)}
@@ -494,7 +525,7 @@ export default function App() {
           onToast={setToast}
           onCreated={async () => {
             closeModal();
-            await loadInviteCodes();
+            await loadInviteCodes(showUsedRef.current);
           }}
         />
       )}
@@ -503,7 +534,7 @@ export default function App() {
         <AddPersonModal
           onClose={closeModal}
           onToast={setToast}
-          onCreated={loadInviteCodes}
+          onCreated={() => loadInviteCodes(showUsedRef.current)}
         />
       )}
 
