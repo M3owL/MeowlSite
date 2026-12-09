@@ -206,7 +206,7 @@ enabled on `reviews`, `projects`, `invite_codes` and `admin_users`, and that the
 Expected tables:
 
 - `reviews` — `nickname`, `role`, `game_title`, `discord_username`, `avatar_url`, `review_text`, `ratings` (jsonb), `published`, `created_at`
-- `projects` — `title`, `steam_url`, `details`, `work_scope` (text[]), `report_seed`, `bg_url`, `logo_url`, `pinned`, `sort_order`, `pinned_reviews` (jsonb), `bg_offset_x/y`, `logo_offset_x/y`
+- `projects` — `title`, `steam_url`, `details`, `description_mode`, `work_scope` (text[]), `report_seed`, `bg_url`, `logo_url`, `pinned`, `sort_order`, `pinned_reviews` (jsonb), `bg_offset_x/y`, `logo_offset_x/y`
 - `invite_codes` — `code`, `nickname`, `role`, `game_title`, `discord_username`, `email`, `avatar_url`, `used`, `used_at`
 - `admin_users` — `user_id`
 
@@ -230,8 +230,41 @@ database, and 00 already contains all of them. You do not need to run them.
 - `03-project-work-scope.sql` — adds the work-area and report columns.
 
 The `email` column, the partial unique index on pending invites, the
-`site_settings` table and the nullable `invite_codes.role` all live in
-`00-full-schema.sql`; there is no separate migration for them.
+`site_settings` table, the nullable `invite_codes.role` and
+`projects.description_mode` all live in `00-full-schema.sql`; there is no
+separate migration for them.
+
+### Project descriptions
+
+`projects.details` is the text shown on the portfolio card. How it is produced
+is stored in `projects.description_mode`:
+
+- `auto` — generated from the selected `work_scope` areas on every save.
+- `manual` — written by hand in the admin form and stored verbatim.
+
+The form has a two-option toggle for this. Manual mode is the only way to keep
+your own wording: in auto mode, ticking or unticking a work area rewrites the
+paragraph. A project that already has text and no work areas opens in manual
+mode even if the column says otherwise, so a legacy row cannot be silently
+overwritten by an empty generated report.
+
+### Project logos
+
+The card logo is resolved by `app/src/components/SteamLogo.jsx`:
+
+1. A custom upload (`projects.logo_url`) if it is at least 64×24 px.
+2. Steam `logo.png`, then `logo_2x.png`, across the three Steamstatic hosts.
+3. Nothing — the card shows the project title instead.
+
+Steam serves wordmarks on a fixed 16:9 canvas with transparent padding, so the
+loaded image is cropped to its alpha bounding box before display
+(`app/src/lib/logoTrim.js`). Without that crop every card renders its logo at a
+different optical size, because the padding differs per game.
+
+Steam treats the wordmark as optional per app: some titles have no `logo.png` on
+any host, in which case the admin panel says so and the title text is used.
+Uploads smaller than the floor are skipped rather than shown as a blur, and the
+admin panel names the reason.
 
 ### Adding people who are not on Discord
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import SteamImage from './SteamImage';
+import SteamLogo from './SteamLogo';
 import PinnedReviews from './PinnedReviews';
 import { parseSteamAppId, bannerCandidatesFor, logoCandidatesFor } from '../lib/steam';
 
@@ -220,9 +221,8 @@ export default function ProjectCard({
               className="absolute bottom-4 left-4 z-10 block max-w-[55%]"
               style={{ transform: `translate(${logoX}px, ${logoY}px)` }}
             >
-              <SteamImage
+              <SteamLogo
                 candidates={logos}
-                fallback={null}
                 alt={`${project.title} logo`}
                 className="max-h-10 w-auto max-w-full object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:max-h-12"
               />

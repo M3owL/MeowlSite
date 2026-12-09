@@ -14,8 +14,13 @@ import {
   validatePerson,
   isDuplicateEmailError,
   isUniqueViolation,
+  normalizeDescription,
+  validateDescription,
+  validateProjectDescription,
+  DESCRIPTION_MAX,
 } from '../src/lib/validation.js';
 import { generateInviteCode, CODE_LENGTH } from '../src/lib/codes.js';
+import { alphaBounds } from '../src/lib/logoTrim.js';
 
 let passed = 0;
 let failed = 0;
@@ -144,6 +149,85 @@ check('5000 codes are all distinct', batch.size, 5000);
 const seen = new Set();
 for (const code of batch) for (const char of code) seen.add(char);
 check('all 32 symbols appear across 5000 codes', seen.size, 32);
+
+// --- project descriptions -------------------------------------------------
+
+check('description trims', normalizeDescription('  Hello  '), 'Hello');
+check('description normalises CRLF', normalizeDescription('a\r\nb'), 'a\nb');
+check('description strips trailing spaces per line', normalizeDescription('a   \nb'), 'a\nb');
+check('description keeps paragraph breaks', normalizeDescription('one\n\ntwo'), 'one\n\ntwo');
+check('description collapses 3+ blank lines', normalizeDescription('one\n\n\n\ntwo'), 'one\n\ntwo');
+check('description of null is empty', normalizeDescription(null), '');
+
+truthy('description accepts normal text', validateDescription('Translated the whole game.').ok);
+falsy('description rejects empty', validateDescription('   ').ok);
+falsy('description rejects too long', validateDescription('x'.repeat(DESCRIPTION_MAX + 1)).ok);
+truthy('description accepts exactly the limit', validateDescription('x'.repeat(DESCRIPTION_MAX)).ok);
+check('valid description returns the normalised value', validateDescription('  a  \n b  ').value, 'a\n b');
+
+const manual = validateProjectDescription({ mode: 'manual', details: ' Hand written. ', workScope: [] });
+truthy('manual mode passes without any work areas', manual.ok);
+check('manual mode returns the text to store', manual.value, 'Hand written.');
+check('manual mode reports its mode', manual.mode, 'manual');
+
+falsy('manual mode rejects empty text', validateProjectDescription({ mode: 'manual', details: '  ' }).ok);
+
+const autoOk = validateProjectDescription({ mode: 'auto', details: 'ignored', workScope: ['ui'] });
+truthy('auto mode passes with a work area', autoOk.ok);
+check('auto mode stores nothing', autoOk.value, null);
+
+const autoEmpty = validateProjectDescription({ mode: 'auto', details: 'stale text', workScope: [] });
+falsy('auto mode with no work areas fails', autoEmpty.ok);
+truthy('auto failure explains the two ways out', /switch to writing the description manually/.test(autoEmpty.error));
+
+// An unknown mode must never silently mean "manual" -- that would let a bad
+// value overwrite the generated report with whatever is in the box.
+check('unknown mode falls back to auto', validateProjectDescription({ mode: 'nonsense', workScope: ['ui'] }).mode, 'auto');
+
+// --- logo alpha bounds ----------------------------------------------------
+
+/** RGBA buffer with `inked` pixels set to an alpha value. */
+function canvas(width, height, inked = []) {
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (const [x, y, alpha = 255] of inked) data[(y * width + x) * 4 + 3] = alpha;
+  return data;
+}
+
+check(
+  'alpha box wraps the inked pixels',
+  alphaBounds(canvas(8, 8, [[1, 1], [2, 1], [1, 2], [2, 2]]), 8, 8),
+  { x: 1, y: 1, width: 2, height: 2 },
+);
+check('fully transparent image is not trimmed', alphaBounds(canvas(8, 8), 8, 8), null);
+check(
+  'an image already filling its canvas is left alone',
+  alphaBounds(canvas(4, 4, [[0, 0], [3, 0], [0, 3], [3, 3]]), 4, 4),
+  null,
+);
+check('a stray pixel is not treated as the logo', alphaBounds(canvas(100, 100, [[50, 50]]), 100, 100), null);
+check(
+  'alpha below the threshold is ignored',
+  alphaBounds(canvas(8, 8, [[1, 1, 4]]), 8, 8),
+  null,
+);
+check(
+  'alpha above the threshold counts',
+  alphaBounds(canvas(8, 8, [[1, 1, 20]]), 8, 8, { minCoverage: 0 }),
+  { x: 1, y: 1, width: 1, height: 1 },
+);
+check('empty buffer is not trimmed', alphaBounds(null, 0, 0), null);
+
+// The real shape: a 640x360 Steam canvas with a wordmark inset 60px top and
+// bottom, which is what makes every card render at a different size.
+const inset = [];
+for (let y = 60; y < 300; y += 1) {
+  for (let x = 20; x < 620; x += 1) inset.push([x, y]);
+}
+check(
+  'steam canvas is cropped to the wordmark',
+  alphaBounds(canvas(640, 360, inset), 640, 360),
+  { x: 20, y: 60, width: 600, height: 240 },
+);
 
 // --- report ---------------------------------------------------------------
 

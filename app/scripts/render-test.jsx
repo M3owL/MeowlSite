@@ -325,6 +325,56 @@ expect(
   'NO ARTWORK',
 );
 
+// --- description: generated vs hand-written -------------------------------
+// A project with text and no work areas opens in manual mode. If it opened in
+// auto mode, the first save would overwrite the description with an empty
+// generated report.
+expect(
+  'hand-written description opens as manual',
+  formSeeded,
+  'Write it myself',
+  'aria-checked="true"',
+  'Description shown on the portfolio',
+  'Full Polish localization.',
+);
+expectNot(
+  'manual mode does not claim the text is generated',
+  formSeeded,
+  'Generated description',
+);
+
+const formAuto = render(
+  'ProjectFormModal auto description',
+  <ProjectFormModal
+    project={{
+      ...project,
+      descriptionMode: 'auto',
+      workScope: ['game_text', 'ui'],
+      details: '',
+    }}
+    reviews={[review]}
+    onSave={noop}
+    onCancel={noop}
+    onError={noop}
+  />,
+);
+expect(
+  'auto mode previews the generated description',
+  formAuto,
+  'Generate from work areas',
+  'Generated description',
+  'Polish',
+  'Rewritten each time the work areas change',
+);
+expectNot(
+  'auto mode hides the manual textarea',
+  formAuto,
+  'Description shown on the portfolio',
+);
+
+// The mode has to be a real radio group, not two buttons that look selectable.
+expect('description mode is a radiogroup', formAuto, 'role="radiogroup"', 'role="radio"');
+
 // --- modal shell: the scroll/centring regression ---------------------------
 // The old shell put `overflow-y-auto` and `items-center` on the same element,
 // which pushed the top of a tall panel above the scroll origin where it could

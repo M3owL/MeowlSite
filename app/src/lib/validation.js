@@ -108,3 +108,75 @@ export function isDuplicateEmailError(error) {
   const text = `${error.message ?? ''} ${error.details ?? ''} ${error.hint ?? ''}`;
   return /email/i.test(text);
 }
+
+// ---------------------------------------------------------------- projects
+
+/** Upper bound for a project description. Long enough for a paragraph, short
+ *  enough that the portfolio card stays a card. */
+export const DESCRIPTION_MAX = 1200;
+
+/**
+ * Trim trailing spaces per line, normalise CRLF, drop leading/trailing blank
+ * lines. Paragraph breaks inside the text are preserved -- the card renders
+ * with `whitespace-pre-wrap`, so a manual description is allowed to have them.
+ */
+export function normalizeDescription(value) {
+  return String(value ?? '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+export function validateDescription(rawDescription, { required = true } = {}) {
+  const description = normalizeDescription(rawDescription);
+
+  if (!description) {
+    return required
+      ? { ok: false, error: 'Write a description or switch back to generating one.' }
+      : { ok: true, value: '' };
+  }
+
+  if (description.length > DESCRIPTION_MAX) {
+    return {
+      ok: false,
+      error: `Description must be ${DESCRIPTION_MAX} characters or fewer (currently ${description.length}).`,
+    };
+  }
+
+  return { ok: true, value: description };
+}
+
+/**
+ * Decide what the description field should contain.
+ *
+ * `auto`   -> derived from the selected work areas, so nothing is stored here
+ *             and `value` is null. The caller keeps the generated report.
+ * `manual` -> the admin's own text, validated and normalised, and that is what
+ *             gets written to `projects.details`.
+ *
+ * The point of the mode is that the two can never fight: previously the form
+ * quietly regenerated the report over hand-written text as soon as a work area
+ * was ticked.
+ */
+export function validateProjectDescription({ mode, details, workScope }) {
+  const resolvedMode = mode === 'manual' ? 'manual' : 'auto';
+
+  if (resolvedMode === 'manual') {
+    const result = validateDescription(details);
+    if (!result.ok) return { ok: false, mode: resolvedMode, error: result.error, value: null };
+    return { ok: true, mode: resolvedMode, error: '', value: result.value };
+  }
+
+  const scope = Array.isArray(workScope) ? workScope.filter(Boolean) : [];
+  if (scope.length === 0) {
+    return {
+      ok: false,
+      mode: resolvedMode,
+      error: 'Select at least one completed work area, or switch to writing the description manually.',
+      value: null,
+    };
+  }
+
+  return { ok: true, mode: resolvedMode, error: '', value: null };
+}

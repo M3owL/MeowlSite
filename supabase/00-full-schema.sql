@@ -23,6 +23,9 @@
 --   * invite_codes had no discord_username and no game_title, both of which
 --     GenerateCodeModal inserts.
 --
+-- It also carries projects.description_mode: whether the portfolio description
+-- is generated from the selected work areas or written by hand.
+--
 -- So this file is written to be additive: on a fresh project it builds
 -- everything, and on an existing project it fills the gaps without touching
 -- rows. Nothing here deletes data.
@@ -73,6 +76,7 @@ create table if not exists public.projects (
   title text not null,
   steam_url text,
   details text not null default '',
+  description_mode text not null default 'auto',
   bg_url text,
   logo_url text,
   work_scope text[] not null default '{}'::text[],
@@ -145,6 +149,30 @@ alter table public.invite_codes add column if not exists used_at timestamptz;
 -- string is normalised to NULL by the client, so the column has to allow it.
 alter table public.invite_codes alter column role drop not null;
 
+-- How a project's description is produced.
+--   'auto'   -> generated from work_scope on every save
+--   'manual' -> written by the admin and stored verbatim in `details`
+-- The back-fill only runs on the pass that creates the column, so a project
+-- deliberately switched to 'auto' is never flipped back to 'manual' by a re-run.
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'projects'
+      and column_name = 'description_mode'
+  ) then
+    alter table public.projects add column description_mode text not null default 'auto';
+
+    -- Existing rows with no work areas and their own text were never
+    -- generated; keeping them as 'manual' preserves what is on the site today.
+    update public.projects
+       set description_mode = 'manual'
+     where coalesce(array_length(work_scope, 1), 0) = 0
+       and coalesce(btrim(details), '') <> '';
+  end if;
+end $$;
+
 
 -- ---------------------------------------------------------------------------
 -- 3. Constraints and indexes
@@ -180,6 +208,20 @@ create index if not exists reviews_published_created_idx
 
 create index if not exists projects_sort_idx
   on public.projects (sort_order, created_at desc);
+
+-- Only the two known description sources.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'projects_description_mode_check'
+      and conrelid = 'public.projects'::regclass
+  ) then
+    alter table public.projects
+      add constraint projects_description_mode_check
+      check (description_mode in ('auto', 'manual'));
+  end if;
+end $$;
 
 
 -- ---------------------------------------------------------------------------
@@ -563,6 +605,15 @@ order by policyname;
 
 -- Expect the metrics row to exist.
 select * from public.site_settings;
+
+-- Expect one row per project, showing which description mode each is on.
+-- Rows with an empty work_scope and their own text should read 'manual'.
+select title,
+       description_mode,
+       coalesce(array_length(work_scope, 1), 0) as work_areas,
+       left(details, 60) as description_start
+from public.projects
+order by pinned desc, sort_order;
 
 -- ============================================================================
 -- AFTER CREATING YOUR AUTH USER

@@ -2,10 +2,16 @@ import { useMemo, useState } from 'react';
 import Modal from '../components/ui/Modal';
 import Field from '../components/ui/Field';
 import SteamImage from '../components/SteamImage';
+import SteamLogo from '../components/SteamLogo';
 import { avatarFallback } from '../lib/format';
 import { uploadPublicFile } from '../lib/storage';
 import { BUCKET_LIMITS } from '../lib/constants';
 import { createProjectReport, WORK_AREAS } from '../lib/projectReport';
+import {
+  DESCRIPTION_MAX,
+  normalizeDescription,
+  validateProjectDescription,
+} from '../lib/validation';
 import {
   parseSteamAppId,
   titleFromSteamUrl,
@@ -74,6 +80,7 @@ function initialForm(project) {
       bg_url: '',
       logo_url: '',
       details: '',
+      descriptionMode: 'auto',
       workScope: [],
       reportSeed: Math.random().toString(36).slice(2),
       pinnedReviews: [],
@@ -86,9 +93,27 @@ function initialForm(project) {
     };
   }
 
+  const scope = Array.isArray(project.workScope) ? project.workScope : [];
+  const explicitMode =
+    project.descriptionMode === 'manual'
+      ? 'manual'
+      : project.descriptionMode === 'auto'
+        ? 'auto'
+        : null;
+
   return {
     ...project,
-    workScope: Array.isArray(project.workScope) ? project.workScope : [],
+    details: normalizeDescription(project.details),
+    /**
+     * Rows written before `description_mode` existed have no opinion, so fall
+     * back on what the row actually looks like: text but no work areas was
+     * hand-written and must open as manual, or the first save would silently
+     * replace it with an empty generated report.
+     */
+    descriptionMode:
+      explicitMode ??
+      (scope.length === 0 && normalizeDescription(project.details) ? 'manual' : 'auto'),
+    workScope: scope,
     reportSeed: project.reportSeed || project.id || '',
     pinnedReviews: project.pinnedReviews || [],
     pinned: Boolean(project.pinned),
@@ -153,12 +178,56 @@ function ImageSlot({ label, hint, url, busy, onPick, onClear }) {
   );
 }
 
+/** Two-state segmented control for where the description comes from. */
+function ModeToggle({ value, onChange }) {
+  const options = [
+    { id: 'auto', label: 'Generate from work areas', hint: 'Written for you' },
+    { id: 'manual', label: 'Write it myself', hint: 'Full control' },
+  ];
+
+  return (
+    <div role="radiogroup" aria-label="Description source" className="grid gap-2 sm:grid-cols-2">
+      {options.map((option) => {
+        const active = value === option.id;
+        return (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(option.id)}
+            className={`rounded-lg border px-3 py-2.5 text-left transition-colors duration-250 ease-expo ${
+              active
+                ? 'border-accent/60 bg-accent/10 text-ink'
+                : 'border-line bg-surface-2/40 text-muted hover:border-line-strong hover:text-ink'
+            }`}
+          >
+            <span className="flex items-center gap-2 text-caption font-semibold">
+              <span
+                aria-hidden="true"
+                className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${
+                  active ? 'border-accent' : 'border-line-strong'
+                }`}
+              >
+                {active && <span className="h-2 w-2 rounded-full bg-accent" />}
+              </span>
+              {option.label}
+            </span>
+            <span className="mt-1 block pl-6 text-caption text-faint">{option.hint}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function ProjectFormModal({ project, reviews, onSave, onCancel, onError }) {
   const [form, setForm] = useState(() => initialForm(project));
   const [uploadingBg, setUploadingBg] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [resolvedBanner, setResolvedBanner] = useState('');
-  const [resolvedLogo, setResolvedLogo] = useState('');
+  /** { url, trimmed } | { unavailable: true } | null */
+  const [logoInfo, setLogoInfo] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -222,18 +291,25 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
       setError(message);
       return onError(message);
     }
-    if (!form.workScope.length && !form.details.trim() && !project) {
-      const message = 'Select at least one completed work area to generate the project report.';
-      setError(message);
-      return onError(message);
+
+    const description = validateProjectDescription({
+      mode: form.descriptionMode,
+      details: form.details,
+      workScope: form.workScope,
+    });
+
+    if (!description.ok) {
+      setError(description.error);
+      return onError(description.error);
     }
+
     setError('');
     setSaving(true);
     try {
-      const legacyDetails = project && !(project.workScope || []).length ? form.details : '';
       await onSave({
         ...form,
-        details: generatedReport || legacyDetails,
+        details: description.mode === 'manual' ? description.value : generatedReport,
+        descriptionMode: description.mode,
       });
     } finally {
       setSaving(false);
@@ -245,6 +321,43 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
 
   const uploading = uploadingBg || uploadingLogo;
   const busy = saving || uploading;
+
+  /**
+   * Which logo the card will actually show, and why. Steam treats the wordmark
+   * as optional per app -- Haunted Heist and Tailor Simulator have no `logo.png`
+   * on any CDN host -- so "nothing loaded" and "no app id" are different
+   * problems and the admin needs to be told which one they are looking at.
+   */
+  const logoNote = (() => {
+    const rejected = logoInfo?.rejected;
+    const customRejected = rejected && form.logo_url && rejected.url === form.logo_url;
+
+    if (customRejected) {
+      return {
+        tone: 'warn',
+        text: `your upload is only ${rejected.width}x${rejected.height} - too small, so the Steam artwork is used instead`,
+      };
+    }
+    if (form.logo_url) {
+      return { tone: 'ok', text: `${form.logo_url.split('/').pop()} · custom upload` };
+    }
+    if (!appId) {
+      return { tone: 'warn', text: 'no Steam app id - the title text is used' };
+    }
+    if (logoInfo?.url) {
+      const name = logoInfo.url.split('/').pop();
+      return logoInfo.trimmed
+        ? {
+            tone: 'ok',
+            text: `${name} · cropped to ${Math.round(logoInfo.trimmed.coverage * 100)}% of the asset`,
+          }
+        : { tone: 'ok', text: `${name} · no padding to crop` };
+    }
+    if (logoInfo?.unavailable) {
+      return { tone: 'warn', text: 'Steam has no wordmark for this app - upload one' };
+    }
+    return { tone: 'idle', text: 'checking...' };
+  })();
 
   return (
     <Modal
@@ -391,8 +504,8 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
             <Section title="Work completed" hint={`${form.workScope.length} selected`}>
               <div className="space-y-4">
                 <p className="text-caption text-muted">
-                  Choose the work completed for this project. The site will generate a concise,
-                  project-specific report from your selections.
+                  Choose the work completed for this project. This is kept on the record even when
+                  the description is written by hand.
                 </p>
 
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -411,26 +524,49 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                     </label>
                   ))}
                 </div>
+              </div>
+            </Section>
 
-                {generatedReport ? (
+            <Section
+              title="Description"
+              hint={`${form.descriptionMode === 'manual' ? normalizeDescription(form.details).length : generatedReport.length} / ${DESCRIPTION_MAX}`}
+            >
+              <div className="space-y-4">
+                <ModeToggle
+                  value={form.descriptionMode}
+                  onChange={(mode) => patch({ descriptionMode: mode })}
+                />
+
+                {form.descriptionMode === 'manual' ? (
+                  <Field
+                    label="Description shown on the portfolio"
+                    hint="Plain text. Line breaks are kept."
+                  >
+                    <textarea
+                      value={form.details}
+                      onChange={(event) => patch({ details: event.target.value })}
+                      rows={6}
+                      maxLength={DESCRIPTION_MAX}
+                      className="form-input min-h-[9rem] resize-y leading-relaxed"
+                      placeholder="What you translated, what the work involved, and anything a potential client should know about the project."
+                    />
+                  </Field>
+                ) : generatedReport ? (
                   <div
                     aria-live="polite"
                     className="rounded-lg border border-accent/20 bg-accent/[0.05] p-4"
                   >
-                    <p className="text-caption font-semibold text-accent">Generated report</p>
+                    <p className="text-caption font-semibold text-accent">Generated description</p>
                     <p className="mt-2 text-body text-ink">{generatedReport}</p>
-                  </div>
-                ) : form.details ? (
-                  <div className="rounded-lg border border-line bg-surface-2/50 p-4">
-                    <p className="text-caption font-semibold text-muted">Current project description</p>
-                    <p className="mt-2 text-body text-muted">{form.details}</p>
                     <p className="mt-2 text-caption text-faint">
-                      This older description will stay as-is until you select completed work areas.
+                      Rewritten each time the work areas change. Switch to “Write it myself” to keep
+                      your own wording.
                     </p>
                   </div>
                 ) : (
                   <p className="text-caption text-faint">
-                    Select at least one area to create the report.
+                    Select at least one completed work area above, or switch to writing the
+                    description yourself.
                   </p>
                 )}
               </div>
@@ -538,12 +674,18 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
 
                 <div className="relative z-10 flex h-full flex-col justify-end p-3">
-                  <SteamImage
+                  <SteamLogo
                     candidates={logoCandidates}
-                    fallback={null}
                     alt=""
-                    eager
-                    onResolved={setResolvedLogo}
+                    onResolved={(url, trimmed) =>
+                      setLogoInfo((current) => ({ ...current, url, trimmed, unavailable: false }))
+                    }
+                    onUnavailable={() =>
+                      setLogoInfo((current) => ({ ...current, unavailable: true }))
+                    }
+                    onRejected={(url, size) =>
+                      setLogoInfo((current) => ({ ...current, rejected: { url, ...size } }))
+                    }
                     className="mb-2 max-h-10 w-auto max-w-[55%] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
                     style={{
                       transform: `translate(${Number(form.logo_offset_x) || 0}px, ${Number(form.logo_offset_y) || 0}px)`,
@@ -570,13 +712,17 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
 
                 <li className="flex items-start gap-2 text-caption">
                   <span className="w-24 shrink-0 text-faint">Logo</span>
-                  {resolvedLogo ? (
-                    <span className="min-w-0 truncate font-mono text-accent-2">
-                      {resolvedLogo.split('/').pop()}
-                    </span>
-                  ) : (
-                    <span className="text-amber-200">none - title text is used</span>
-                  )}
+                  <span
+                    className={`min-w-0 break-words ${
+                      logoNote.tone === 'ok'
+                        ? 'font-mono text-accent-2'
+                        : logoNote.tone === 'warn'
+                          ? 'text-amber-200'
+                          : 'text-faint'
+                    }`}
+                  >
+                    {logoNote.text}
+                  </span>
                 </li>
               </ul>
             </div>

@@ -322,6 +322,7 @@ export default function App() {
       bg_url: form.bg_url?.trim() || null,
       logo_url: form.logo_url?.trim() || null,
       details: form.details || '',
+      description_mode: form.descriptionMode === 'manual' ? 'manual' : 'auto',
       work_scope: form.workScope || [],
       report_seed: form.reportSeed || '',
       pinned_reviews: form.pinnedReviews || [],
