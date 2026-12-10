@@ -656,11 +656,11 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                 )}
               </div>
 
-              <div className="relative aspect-video overflow-hidden rounded-lg border border-line bg-void">
+              <div className="relative aspect-video overflow-hidden border border-line bg-void">
                 <SteamImage
                   candidates={bannerCandidates}
                   fallback={
-                    <div className="h-full w-full bg-gradient-to-br from-surface-2 via-surface to-void" />
+                    <div className="h-full w-full bg-surface-2" />
                   }
                   alt=""
                   eager
@@ -671,7 +671,7 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                   }}
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                <div className="absolute inset-0 bg-void/20" />
 
                 <div className="relative z-10 flex h-full flex-col justify-end p-3">
                   <SteamLogo
@@ -686,13 +686,13 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                     onRejected={(url, size) =>
                       setLogoInfo((current) => ({ ...current, rejected: { url, ...size } }))
                     }
-                    className="mb-2 max-h-10 w-auto max-w-[55%] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+                    className="mb-2 max-h-10 w-auto max-w-[55%] object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]"
                     style={{
                       transform: `translate(${Number(form.logo_offset_x) || 0}px, ${Number(form.logo_offset_y) || 0}px)`,
                     }}
                   />
 
-                  <h3 className="truncate font-display text-body-lg font-semibold leading-tight text-white drop-shadow">
+                  <h3 className="truncate font-display text-body-lg leading-tight text-ink">
                     {form.title || 'Project title'}
                   </h3>
                 </div>

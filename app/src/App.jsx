@@ -422,12 +422,11 @@ export default function App() {
           <ErrorBanner message={error} onDismiss={() => setError('')} />
 
           {loading ? (
-            <div className="flex min-h-[50vh] flex-col items-center justify-center gap-5">
-              <div className="relative h-12 w-12">
-                <div className="absolute inset-0 rounded-full border border-line-strong" />
-                <div className="absolute inset-0 animate-spin-slow rounded-full border-t-2 border-accent" />
-              </div>
-              <p className="meta">Loading portfolio...</p>
+            /* A word, not a spinner. The rotating ring was the same widget every
+               template ships; on a page this quiet it was the loudest thing on
+               screen for the half-second it existed. */
+            <div className="flex min-h-[50vh] items-center justify-center">
+              <p className="text-caption uppercase tracking-[0.14em] text-faint">Loading</p>
             </div>
           ) : (
             <div

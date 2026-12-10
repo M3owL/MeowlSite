@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Jakub Kłapot">
-  <!-- A page of set type: three rules of text and one line still to be written. -->
-  <rect width="64" height="64" fill="#1b1915"/>
-  <rect x="13" y="15" width="38" height="5" fill="#f2efe6"/>
-  <rect x="13" y="26" width="38" height="5" fill="#f2efe6"/>
-  <rect x="13" y="37" width="24" height="5" fill="#f2efe6"/>
-  <rect x="13" y="48" width="11" height="4" fill="#9a3b28"/>
+  <!-- A page of set type: three rules of text and one line still to be written.
+       Cream on the ground, so the mark stays legible in a dark tab bar. -->
+  <rect width="64" height="64" fill="#ece4d3"/>
+  <rect x="13" y="15" width="38" height="5" fill="#1a1712"/>
+  <rect x="13" y="26" width="38" height="5" fill="#1a1712"/>
+  <rect x="13" y="37" width="24" height="5" fill="#1a1712"/>
+  <rect x="13" y="48" width="11" height="4" fill="#cf7558"/>
 </svg>

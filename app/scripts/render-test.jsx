@@ -205,7 +205,9 @@ expect(
 expect(
   'unpublished review is visually de-emphasised',
   render('ReviewCard hidden', <ReviewCard review={hiddenReview} admin onEdit={noop} onDelete={noop} onTogglePublish={noop} />),
-  'grayscale',
+  // Dimming the whole card, not desaturating it: `grayscale` turned a colour
+  // avatar into a grey smear and read as a broken image, not as "unpublished".
+  'opacity-55',
 );
 
 // ------------------------------------------------------------ ReviewsTab

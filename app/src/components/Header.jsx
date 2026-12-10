@@ -25,8 +25,9 @@ function scrollBehavior() {
  *
  * The nav is a real tablist (roving tabindex + arrow keys) whose active pill is
  * a single absolutely-positioned element measured from the DOM. On narrow
- * screens the strip scrolls horizontally instead of wrapping, and a gradient
- * fade appears on whichever edge still has content behind it.
+ * screens the strip scrolls horizontally instead of wrapping. The gradient
+ * edge-fades that used to hint at that are gone -- a clipped label at the edge
+ * says the same thing, and a fade was the one gradient left on the page.
  */
 export default function Header({ activeTab, onTabChange, isAdmin, onLogout }) {
   const navRef = useRef(null);
@@ -45,7 +46,6 @@ export default function Header({ activeTab, onTabChange, isAdmin, onLogout }) {
   const activeId = tabs.some((tab) => tab.id === activeTab) ? activeTab : tabs[0]?.id;
 
   const [indicator, setIndicator] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false });
-  const [fades, setFades] = useState({ start: false, end: false });
 
   const measureIndicator = useCallback(() => {
     const nav = navRef.current;
@@ -76,21 +76,9 @@ export default function Header({ activeTab, onTabChange, isAdmin, onLogout }) {
     );
   }, [activeId]);
 
-  const measureFades = useCallback(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-
-    const max = nav.scrollWidth - nav.clientWidth;
-    const start = nav.scrollLeft > 4;
-    const end = max > 4 && nav.scrollLeft < max - 4;
-
-    setFades((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-  }, []);
-
   const measureAll = useCallback(() => {
     measureIndicator();
-    measureFades();
-  }, [measureIndicator, measureFades]);
+  }, [measureIndicator]);
 
   useIsomorphicLayoutEffect(() => {
     measureAll();
@@ -201,67 +189,50 @@ export default function Header({ activeTab, onTabChange, isAdmin, onLogout }) {
 
         {/* --------------------------------------------------------------- nav */}
         <div className="order-3 w-full min-w-0 lg:order-2 lg:flex lg:w-auto lg:flex-1 lg:justify-end">
-          <div className="relative">
-            <nav
-              ref={navRef}
-              role="tablist"
-              aria-label="Sections"
-              aria-orientation="horizontal"
-              onKeyDown={handleKeyDown}
-              onScroll={measureFades}
-              className="tab-strip relative"
-            >
-              {/*
-                Sits behind the buttons (they are `relative`, so they paint on
-                top) and slides between them. It is a rule, not a pill: the
-                active section is marked the way a masthead marks one.
-              */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-0 border-b-2 border-ink transition-[transform,width] duration-250 ease-expo"
-                style={{
-                  width: `${indicator.width}px`,
-                  height: `${indicator.height}px`,
-                  transform: `translate(${indicator.left}px, ${indicator.top}px)`,
-                  opacity: indicator.ready ? 1 : 0,
+          <nav
+            ref={navRef}
+            role="tablist"
+            aria-label="Sections"
+            aria-orientation="horizontal"
+            onKeyDown={handleKeyDown}
+            className="tab-strip relative"
+          >
+            {/*
+              Sits behind the buttons (they are `relative`, so they paint on
+              top) and slides between them. It is a rule, not a pill: the
+              active section is marked the way a masthead marks one.
+            */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 border-b-2 border-ink transition-[transform,width] duration-250 ease-expo"
+              style={{
+                width: `${indicator.width}px`,
+                height: `${indicator.height}px`,
+                transform: `translate(${indicator.left}px, ${indicator.top}px)`,
+                opacity: indicator.ready ? 1 : 0,
+              }}
+            />
+
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                ref={(node) => {
+                  if (node) tabRefs.current.set(tab.id, node);
+                  else tabRefs.current.delete(tab.id);
                 }}
-              />
-
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  ref={(node) => {
-                    if (node) tabRefs.current.set(tab.id, node);
-                    else tabRefs.current.delete(tab.id);
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`tab-${tab.id}`}
-                  aria-selected={tab.id === activeId}
-                  aria-controls={PANEL_ID}
-                  tabIndex={tab.id === activeId ? 0 : -1}
-                  onClick={() => onTabChange?.(tab.id)}
-                  className="tab-item"
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </nav>
-
-            {fades.start && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-void to-transparent"
-              />
-            )}
-
-            {fades.end && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-void to-transparent"
-              />
-            )}
-          </div>
+                type="button"
+                role="tab"
+                id={`tab-${tab.id}`}
+                aria-selected={tab.id === activeId}
+                aria-controls={PANEL_ID}
+                tabIndex={tab.id === activeId ? 0 : -1}
+                onClick={() => onTabChange?.(tab.id)}
+                className="tab-item"
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
         </div>
       </div>
     </header>

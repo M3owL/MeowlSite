@@ -146,7 +146,7 @@ export default function Modal({
 
   return (
     <div
-      className={`fixed inset-0 z-[200] overflow-y-auto bg-ink/35 transition-opacity duration-250 ease-expo ${
+      className={`fixed inset-0 z-[200] overflow-y-auto bg-void/80 transition-opacity duration-250 ease-expo ${
         entered && !closing ? 'opacity-100' : 'opacity-0'
       }`}
     >
@@ -163,7 +163,7 @@ export default function Modal({
           aria-labelledby={title ? titleId : undefined}
           aria-label={title ? undefined : 'Dialog'}
           tabIndex={-1}
-          className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full ${maxWidth} flex-col overflow-hidden rounded-md border border-line-strong bg-surface shadow-e4 transition-[opacity,transform] duration-150 ease-expo sm:max-h-[calc(100dvh-2rem)] ${
+          className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full ${maxWidth} flex-col overflow-hidden border border-line-strong bg-surface shadow-e4 transition-[opacity,transform] duration-150 ease-expo sm:max-h-[calc(100dvh-2rem)] ${
             closing ? 'scale-[0.99] opacity-0' : 'animate-scale-in'
           }`}
         >
@@ -184,7 +184,7 @@ export default function Modal({
               type="button"
               onClick={requestClose}
               aria-label="Close"
-              className="-mr-1 -mt-0.5 shrink-0 rounded-sm p-1.5 text-muted transition-colors duration-250 ease-expo hover:bg-ink/[0.06] hover:text-ink"
+              className="-mr-1 -mt-0.5 shrink-0 p-1.5 text-muted transition-colors duration-250 ease-expo hover:bg-ink/[0.06] hover:text-ink"
             >
               <svg
                 aria-hidden="true"

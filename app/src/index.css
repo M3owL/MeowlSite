@@ -40,12 +40,14 @@
 
     --shell-h: 76px;
 
-    --paper: #f2efe6;
-    --ink: #1b1915;
-    --rule: rgba(27, 25, 21, 0.13);
-    --rule-strong: rgba(27, 25, 21, 0.28);
+    --paper: #1a1712;
+    --ink: #ece4d3;
+    --rule: rgba(236, 228, 211, 0.14);
+    --rule-strong: rgba(236, 228, 211, 0.32);
+    --surface: #201c16;
+    --accent: #cf7558;
 
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   html {
@@ -84,8 +86,8 @@
   }
 
   ::selection {
-    background: rgba(154, 59, 40, 0.16);
-    color: #1b1915;
+    background: rgba(207, 117, 88, 0.3);
+    color: #ece4d3;
   }
 
   ::-webkit-scrollbar {
@@ -94,17 +96,17 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #eae5d8;
+    background: #14110d;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(27, 25, 21, 0.28);
-    border: 3px solid #eae5d8;
+    background: rgba(236, 228, 211, 0.22);
+    border: 3px solid #14110d;
     border-radius: 99px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(27, 25, 21, 0.45);
+    background: rgba(236, 228, 211, 0.38);
   }
 
   /* Images never overflow their frame. */
@@ -119,12 +121,12 @@
   /* ------------------------------------------------------------- surfaces */
 
   .glass {
-    background: rgba(250, 248, 242, 0.97);
+    background: var(--surface);
     border: 1px solid var(--rule);
   }
 
   .card {
-    @apply relative rounded-md border border-line bg-surface;
+    @apply relative border border-line bg-surface;
   }
 
   /* Hover darkens the rule. It does not lift, scale, bloom or glow. */
@@ -137,17 +139,17 @@
   }
 
   .card-surface {
-    @apply rounded-md border border-line bg-surface;
+    @apply border border-line bg-surface;
   }
 
   .panel {
-    @apply rounded-lg border border-line bg-surface p-6 sm:p-7;
+    @apply border border-line bg-surface p-6 sm:p-7;
   }
 
   /* -------------------------------------------------------------- buttons */
 
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-sm font-semibold
+    @apply inline-flex select-none items-center justify-center gap-2 font-semibold
            transition-colors duration-250 ease-expo
            disabled:cursor-not-allowed disabled:opacity-45;
   }
@@ -159,11 +161,11 @@
 
   .btn-ghost {
     @apply btn border border-line-strong bg-transparent px-5 py-2.5 text-body text-ink
-           hover:border-ink hover:bg-ink/[0.04];
+           hover:border-ink hover:bg-ink/[0.06];
   }
 
   .btn-quiet {
-    @apply btn px-3 py-2 text-caption text-muted hover:bg-ink/[0.05] hover:text-ink;
+    @apply btn px-3 py-2 text-caption text-muted hover:bg-ink/[0.06] hover:text-ink;
   }
 
   .btn-danger {
@@ -190,12 +192,12 @@
   }
 
   .form-input {
-    @apply w-full rounded-sm border border-line-strong bg-surface px-3 py-2.5 text-body text-ink
+    @apply w-full border border-line-strong bg-surface px-3 py-2.5 text-body text-ink
            placeholder:text-faint transition-colors duration-250 ease-expo;
   }
 
   .form-input:focus {
-    @apply border-accent bg-surface outline-none ring-1 ring-accent/25;
+    @apply border-accent bg-surface-2 outline-none;
   }
 
   /* --------------------------------------------------------------- layout */
@@ -211,9 +213,47 @@
     padding-block: clamp(3rem, 6vw, 5rem);
   }
 
+  /* A section opener set as two columns: the running label in the margin,
+     the heading and standfirst in the measure. A label stacked above every
+     heading is the template rhythm this replaces. */
   .section-head {
-    @apply mb-8 flex flex-col gap-4 border-b border-line pb-5
-           sm:mb-10 sm:flex-row sm:items-end sm:justify-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem 2rem;
+    align-items: end;
+    border-bottom: 1px solid var(--rule-strong);
+    padding-bottom: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-head > .section-label {
+    grid-column: 1 / -1;
+  }
+
+  /* Below the rail breakpoint the action goes under the heading. Letting it
+     share the row squeezed the heading into a three-word column. */
+  .section-head > .section-action {
+    justify-self: start;
+  }
+
+  @media (min-width: 900px) {
+    .section-head {
+      grid-template-columns: 11rem minmax(0, 1fr) auto;
+      gap: 0 2.5rem;
+    }
+
+    /* The label sits on the heading's first baseline, not above it. */
+    .section-head > .section-label {
+      grid-column: 1;
+      align-self: start;
+      padding-top: 0.6rem;
+    }
+
+    .section-head > .section-action {
+      justify-self: end;
+      align-self: end;
+      padding-bottom: 0.15rem;
+    }
   }
 
   .divider {
@@ -243,36 +283,26 @@
   /* ------------------------------------------------------------ feedback */
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-sm border border-line px-2 py-0.5
+    @apply inline-flex items-center gap-1.5 border border-line px-2 py-0.5
            text-caption font-medium text-muted;
   }
 
   .chip-accent {
-    @apply chip border-accent/35 bg-accent/[0.06] text-accent;
+    @apply chip border-accent/40 bg-accent/[0.08] text-accent;
   }
 
+  /* A flat block. The sweeping shimmer was a loading-state cliché; the frame
+     already tells you something is coming. */
   .skeleton {
-    @apply relative overflow-hidden rounded-sm bg-ink/[0.05];
-  }
-
-  /* Raw animation rather than `@apply animate-shimmer`: the keyframes are
-     declared outside every layer at the bottom of this file, so they survive
-     purging regardless of which components happen to use this class. */
-  .skeleton::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    animation: shimmer 1.6s ease-in-out infinite;
-    background: linear-gradient(90deg, transparent, rgba(27, 25, 21, 0.05), transparent);
+    @apply relative overflow-hidden bg-ink/[0.06];
   }
 
   .bar-track {
-    @apply h-[3px] w-full overflow-hidden rounded-none bg-ink/[0.12];
+    @apply h-[3px] w-full overflow-hidden bg-ink/[0.14];
   }
 
   .bar-fill {
-    @apply h-full rounded-none bg-ink;
+    @apply h-full bg-ink;
   }
 
   /* ---------------------------------------------------------------- tabs */
@@ -303,7 +333,7 @@
 
   /* ------------------------------------------------------------ ambience */
 
-  /* Flat paper. The radial bloom that used to live here was doing the work
+  /* Flat ground. The radial bloom that used to live here was doing the work
      that a good type scale should do. */
   .ambient {
     @apply pointer-events-none fixed inset-0 z-0 overflow-hidden;
@@ -317,14 +347,15 @@
     will-change: transform;
   }
 
-  /* Paper fibre. Light enough to feel like stock, not like a filter. */
+  /* Film grain. On a dark ground a little noise keeps the flat fields from
+     banding on cheap panels -- it is stock, not a filter. */
   .grain::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.035;
+    opacity: 0.028;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
@@ -350,39 +381,28 @@
 
   /* ------------------------------------------------------------- motion */
 
+  /* Fade only. Sliding every element up as it enters the viewport is the
+     scroll-reveal template; opacity alone reads as a dissolve, which is what
+     a page turn actually looks like. */
   .reveal {
     opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity var(--dur-700) var(--ease-expo),
-      transform var(--dur-700) var(--ease-expo);
-    transition-delay: calc(var(--i, 0) * 60ms);
-    will-change: opacity, transform;
+    transition: opacity var(--dur-700) var(--ease-soft);
+    transition-delay: calc(var(--i, 0) * 45ms);
   }
 
-  .reveal-left {
-    transform: translateX(-18px);
-  }
-
-  .reveal-right {
-    transform: translateX(18px);
-  }
-
-  .reveal-scale {
-    transform: scale(0.985);
-  }
-
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
   .reveal-blur {
-    filter: none;
+    transform: none;
   }
 
   .reveal.is-visible {
     opacity: 1;
-    transform: none;
-    filter: none;
   }
 
-  /* Kept as a class because callers pass it; the movement is gone. */
+  /* Kept as class names because callers still pass them; the movement and the
+     cursor-following highlight are gone. A card is not a light source. */
   .lift {
     transition: border-color var(--dur-250) var(--ease-expo);
   }
@@ -391,28 +411,8 @@
     transform: none;
   }
 
-  /* Cursor-following highlight. Set --mx / --my from JS (or leave centred). */
   .spotlight {
     position: relative;
-    overflow: hidden;
-  }
-
-  .spotlight::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--dur-250) var(--ease-expo);
-    background: radial-gradient(
-      220px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(154, 59, 40, 0.045),
-      transparent 65%
-    );
-  }
-
-  .spotlight:hover::before {
-    opacity: 1;
   }
 }
 
@@ -493,7 +493,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: .6rem;
-    color: #6b6558;
+    color: #8b8371;
     font-size: .6875rem;
     font-weight: 600;
     letter-spacing: .14em;
@@ -506,20 +506,20 @@
     margin-top: 1.75rem;
     font-size: clamp(2.6rem, 5vw, 4.25rem);
     line-height: 1.02;
-    letter-spacing: -.022em;
+    letter-spacing: -.024em;
     font-weight: 400;
   }
 
   /* The second line is set in italic, not in another colour alone -- the
      change of voice is typographic, which is what a real editor would do. */
   .hero-title-accent {
-    color: #9a3b28;
+    color: var(--accent);
     font-style: italic;
   }
 
   .hero-subtitle {
     margin-top: 1.75rem;
-    color: #1b1915;
+    color: var(--ink);
     font-family: theme('fontFamily.display');
     font-size: clamp(1.15rem, 1.7vw, 1.4rem);
     line-height: 1.4;
@@ -529,8 +529,8 @@
   .hero-proof {
     overflow: hidden;
     border: 1px solid var(--rule-strong);
-    border-radius: 4px;
-    background: #faf8f2;
+    border-radius: 0;
+    background: var(--surface);
   }
 
   .hero-bottom-rule {
@@ -539,7 +539,7 @@
     gap: 1rem;
     border-top: 1px solid var(--rule);
     padding-top: .85rem;
-    color: #6b6558;
+    color: #8b8371;
     font-size: .6875rem;
     font-weight: 600;
     letter-spacing: .12em;
@@ -556,15 +556,14 @@
     .about-editorial { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 6rem); }
   }
 
-  /* A tinted band, ruled top and bottom. It reads as a page break rather than
-     as a card floating on the page. */
+  /* A ruled band, not a card floating on the page. */
   .closing-panel {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 2rem;
-    border-top: 2px solid #1b1915;
+    border-top: 2px solid var(--ink);
     border-bottom: 1px solid var(--rule);
     border-radius: 0;
     padding: clamp(2rem, 4.5vw, 3.5rem) 0;

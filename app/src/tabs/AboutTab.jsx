@@ -1,6 +1,5 @@
 import { ABOUT, BRAND, CONTACT, SAMPLES, STATS } from '../lib/constants';
 import Reveal from '../components/ui/Reveal';
-import { useCountUp, useInView } from '../lib/motion';
 
 function ArrowRight() {
   return (
@@ -10,13 +9,19 @@ function ArrowRight() {
   );
 }
 
-function StatValue({ value, suffix, active }) {
-  const count = useCountUp(value, active);
-  return <span className="font-display text-display-2 leading-none text-ink">{count.toLocaleString('en-US')}<span className="text-accent">{suffix}</span></span>;
+/* The figure is simply the figure. Animating it up from zero on scroll is a
+   dashboard trick, and on a page whose whole argument is "I write careful
+   prose" it reads as decoration. */
+function StatValue({ value, suffix }) {
+  return (
+    <span className="font-display text-display-2 leading-none tabular-nums text-ink">
+      {Number(value).toLocaleString('en-US')}
+      <span className="text-accent">{suffix}</span>
+    </span>
+  );
 }
 
 export default function AboutTab({ metrics = {}, onNavigate }) {
-  const [statsRef, statsInView] = useInView();
   const stats = STATS.map((stat) => ({ ...stat, value: Number(metrics[stat.id]) || 0 }))
     .filter((stat) => stat.value > 0);
   const sample = SAMPLES[0];
@@ -43,11 +48,17 @@ export default function AboutTab({ metrics = {}, onNavigate }) {
             <span className="text-faint">{ABOUT.focus}</span>
           </div>
 
-          <div className="mt-9 flex flex-wrap gap-3">
+          {/* One action. Two equally-weighted buttons side by side is the
+              template hero; the second path is a link, and it is set as one. */}
+          <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
             <button type="button" className="btn-primary btn-lg" onClick={() => onNavigate?.('contact')}>
               Discuss a project <ArrowRight />
             </button>
-            <button type="button" className="btn-ghost btn-lg" onClick={() => onNavigate?.('portfolio')}>
+            <button
+              type="button"
+              onClick={() => onNavigate?.('portfolio')}
+              className="border-b border-line-strong pb-0.5 text-body text-muted transition-colors duration-250 ease-expo hover:border-ink hover:text-ink"
+            >
               Explore the work
             </button>
           </div>
@@ -80,12 +91,12 @@ export default function AboutTab({ metrics = {}, onNavigate }) {
       <div className="hero-bottom-rule" aria-hidden="true"><span>Language is part of the experience.</span></div>
 
       {stats.length > 0 && (
-        <section ref={statsRef} className="mt-16 sm:mt-20" aria-labelledby="about-stats">
+        <section className="mt-16 sm:mt-20" aria-labelledby="about-stats">
           <Reveal as="h2" id="about-stats" className="eyebrow">At a glance</Reveal>
           <div className="mt-6 grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             {stats.map((stat, index) => (
               <Reveal key={stat.id} index={index} className="py-6 sm:px-8 sm:py-7 first:pl-0">
-                <StatValue value={stat.value} suffix={stat.suffix} active={statsInView} />
+                <StatValue value={stat.value} suffix={stat.suffix} />
                 <span className="meta mt-3 block">{stat.label}</span>
               </Reveal>
             ))}

@@ -4,9 +4,10 @@
  * Tailwind 3. Do NOT introduce Tailwind 4 syntax (@import "tailwindcss" /
  * @tailwindcss/postcss) -- postcss.config.js and app/src/index.css would break.
  *
- * DIRECTION: a printed specimen sheet, not a product landing page. Warm paper,
- * ink type, one brick accent, hairline rules, square corners. Hierarchy comes
- * from type size and space, never from glow, gradient or elevation.
+ * DIRECTION: a printed specimen set in ink, not a product landing page. Deep
+ * warm ground, cream type, one terracotta accent, hairline rules, square
+ * corners. Hierarchy comes from type size and space -- never from glow,
+ * gradient or elevation.
  *
  * The token NAMES are unchanged (`void`, `surface`, `ink`, `muted`, `faint`,
  * `line`, `accent`) because every component already speaks them -- the palette
@@ -25,74 +26,73 @@ export default {
 
       colors: {
         // ---- legacy aliases (do not remove) --------------------------------
-        dark: '#eae5d8',
-        darker: '#f2efe6',
+        dark: '#201c16',
+        darker: '#1a1712',
 
         // ---- surfaces ------------------------------------------------------
-        // `void` is the page itself; it is also the "paper" colour used for
-        // type that sits on ink-filled elements (buttons, chips over artwork).
-        void: '#f2efe6',
+        // `void` is the page ground; it is also the colour used for type that
+        // sits on ink-filled elements (buttons, chips over artwork).
+        void: '#1a1712',
         surface: {
-          DEFAULT: '#faf8f2',
-          2: '#f0ecdf',
-          3: '#e5dfd0',
+          DEFAULT: '#201c16',
+          2: '#262119',
+          3: '#2e281f',
         },
 
         // ---- hairlines -----------------------------------------------------
-        line: 'rgba(27, 25, 21, 0.13)',
-        'line-strong': 'rgba(27, 25, 21, 0.28)',
+        line: 'rgba(236, 228, 211, 0.14)',
+        'line-strong': 'rgba(236, 228, 211, 0.32)',
 
         // ---- accent --------------------------------------------------------
-        // One brick red, used for emphasis and nothing else. `accent` stays a
-        // DEFAULT-carrying scale so `text-accent`, `bg-accent/10`,
-        // `border-accent/35` and `from-accent` keep working.
+        // One terracotta, used for emphasis and nothing else. Light enough to
+        // clear 5.4:1 on the ground, so it can carry small labels.
         accent: {
-          DEFAULT: '#9a3b28',
-          2: '#7c2c1d',
-          3: '#c08063',
+          DEFAULT: '#cf7558',
+          2: '#e08e70',
+          3: '#8a4632',
         },
-        iris: '#6f6244',
+        iris: '#a89a72',
 
         // ---- type ----------------------------------------------------------
-        ink: '#1b1915',
-        muted: '#55504a',
-        // 4.0:1 on paper was below AA for the 13px captions this is used on.
-        // #6b6558 measures 5.0:1 and still reads as secondary.
-        faint: '#6b6558',
+        ink: '#ece4d3',
+        muted: '#b0a795',
+        // 4.8:1 on the ground -- the 13px captions this carries clear AA.
+        faint: '#8b8371',
 
         // ---- status --------------------------------------------------------
         // Overriding the shades the components actually use keeps a single
-        // palette. Raw `text-emerald-400` on paper would glow; these do not.
+        // palette. These are muted, not neon: a status dot, not a signal flare.
         red: {
-          50: '#f8ece8',
-          100: '#f0d9d3',
-          200: '#8e2f21',
-          300: '#7a281c',
-          400: '#a8402f',
-          500: '#9a3b28',
-          600: '#7c2c1d',
+          50: '#2b1a16',
+          100: '#3a221c',
+          200: '#e08e82',
+          300: '#d9786b',
+          400: '#cf6a5c',
+          500: '#c05a4c',
+          600: '#b04c3f',
         },
         rose: {
-          200: '#8e3b34',
-          400: '#a8402f',
+          200: '#d9786b',
+          400: '#cf6a5c',
         },
         emerald: {
-          200: '#27573f',
-          400: '#2e6b4c',
-          500: '#2e6b4c',
+          200: '#74b08a',
+          400: '#74b08a',
+          500: '#74b08a',
         },
         amber: {
-          200: '#7a5a1e',
-          300: '#8a6420',
-          600: '#a07a2a',
-          700: '#8a6420',
+          200: '#c9a45f',
+          300: '#d3b06c',
+          600: '#c9a45f',
+          700: '#d3b06c',
         },
       },
 
       fontFamily: {
+        // Source Sans 3: a text grotesque drawn for interface and body copy.
+        // Neutral without being Inter, and it shares a designer with the serif.
         sans: [
-          '"Instrument Sans"',
-          'Inter',
+          '"Source Sans 3"',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',
@@ -101,11 +101,11 @@ export default {
           'Arial',
           'sans-serif',
         ],
-        // An old-style serif carries the headlines. It has more character at
-        // 64px than any geometric sans, and it is the single clearest signal
-        // that a person set this page rather than a template.
+        // Source Serif 4 is an editorial text face with a real optical-size
+        // axis. At 64px it reads as a book title, not a startup headline --
+        // which is the whole point of setting the display in it.
         display: [
-          'Newsreader',
+          '"Source Serif 4"',
           'Iowan Old Style',
           'Georgia',
           'Times New Roman',
@@ -115,13 +115,12 @@ export default {
         // is scattered through the app for figures and dates. It now resolves
         // to the sans with tabular figures, which is what those labels wanted.
         mono: [
-          '"Instrument Sans"',
-          'Inter',
+          '"Source Sans 3"',
           'ui-sans-serif',
           'system-ui',
           'sans-serif',
           {
-            fontFeatureSettings: '"tnum" 1, "ss01" 1',
+            fontFeatureSettings: '"tnum" 1',
             fontVariantNumeric: 'tabular-nums',
           },
         ],
@@ -152,13 +151,13 @@ export default {
       },
 
       // Depth is not a design tool here. Cards sit on the page, they do not
-      // float above it, so the elevation ramp is almost flat and the glows are
-      // gone entirely (they are still named so old classes resolve).
+      // float above it. On a dark ground a soft shadow reads as a smudge, so
+      // only the modal keeps one -- and it is black, not ink.
       boxShadow: {
-        e1: '0 1px 1px rgba(27, 25, 21, 0.04)',
-        e2: '0 1px 2px rgba(27, 25, 21, 0.05)',
-        e3: '0 6px 20px -16px rgba(27, 25, 21, 0.28)',
-        e4: '0 14px 36px -22px rgba(27, 25, 21, 0.32)',
+        e1: '0 1px 1px rgba(0, 0, 0, 0.3)',
+        e2: '0 1px 2px rgba(0, 0, 0, 0.35)',
+        e3: '0 6px 20px -16px rgba(0, 0, 0, 0.8)',
+        e4: '0 24px 60px -24px rgba(0, 0, 0, 0.9)',
         glow: 'none',
         'glow-sm': 'none',
         'glow-lg': 'none',
@@ -184,7 +183,7 @@ export default {
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
         // Kept for compatibility; nothing paints it any more.
         'grid-lines':
-          'linear-gradient(to right, rgba(27,25,21,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(27,25,21,0.05) 1px, transparent 1px)',
+          'linear-gradient(to right, rgba(236,228,211,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(236,228,211,0.05) 1px, transparent 1px)',
       },
 
       backgroundSize: {

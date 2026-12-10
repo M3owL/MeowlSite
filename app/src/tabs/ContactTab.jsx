@@ -241,16 +241,19 @@ export default function ContactTab({ onToast }) {
   return (
     <div className="mx-auto max-w-6xl space-y-14 sm:space-y-20">
       {/* ------------------------------------------------------------ header */}
-      <header className="border-b border-line-strong pb-8">
-        <Reveal as="p" className="eyebrow">
+      <header className="section-head">
+        <Reveal as="p" className="eyebrow section-label">
           {COPY.eyebrow}
         </Reveal>
-        <Reveal as="h2" index={1} className="mt-4 max-w-2xl text-h1">
-          {CONTACT.heading}
-        </Reveal>
-        <Reveal as="p" index={2} className="lead mt-4 max-w-2xl">
-          {CONTACT.intro}
-        </Reveal>
+
+        <div>
+          <Reveal as="h2" index={1} className="max-w-2xl text-h1">
+            {CONTACT.heading}
+          </Reveal>
+          <Reveal as="p" index={2} className="lead mt-4 max-w-2xl">
+            {CONTACT.intro}
+          </Reveal>
+        </div>
       </header>
 
       {/* ---------------------------------------------------------- channels */}

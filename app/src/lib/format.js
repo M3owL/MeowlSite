@@ -57,9 +57,9 @@ export function avatarFallback(name) {
       .toUpperCase() || '?';
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" fill="#e5dfd0"/>
-<text x="32" y="40" font-family="Instrument Sans,Segoe UI,sans-serif" font-size="23"
- font-weight="600" letter-spacing="0.5" fill="#55504a" text-anchor="middle">${initials}</text>
+<rect width="64" height="64" fill="#2e281f"/>
+<text x="32" y="40" font-family="Source Sans 3,Segoe UI,sans-serif" font-size="22"
+ font-weight="600" letter-spacing="0.5" fill="#b0a795" text-anchor="middle">${initials}</text>
 </svg>`;
 
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

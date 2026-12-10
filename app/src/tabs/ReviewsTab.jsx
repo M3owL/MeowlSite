@@ -98,21 +98,22 @@ export default function ReviewsTab({ reviews, isAdmin, openCodeModal }) {
   return (
     <div className="relative">
       <div className="section-head">
+        <p className="eyebrow section-label">Reviews</p>
+
         <div>
-          <p className="eyebrow">Reviews</p>
-          <h2 className="mt-2 text-h1">What clients say</h2>
-          <p className="lead mt-4 max-w-2xl">Feedback from people I have worked with, in their own words.</p>
+          <h2 className="text-h1">What clients say</h2>
+          <p className="lead mt-3 max-w-2xl">Feedback from people I have worked with, in their own words.</p>
         </div>
 
         {!isAdmin && (
-          <button type="button" onClick={openCodeModal} className="btn-ghost btn-sm">
+          <button type="button" onClick={openCodeModal} className="btn-ghost btn-sm section-action">
             I have an invite code
           </button>
         )}
       </div>
 
       {visible.length === 0 ? (
-        <p className="py-16 text-center text-body-lg text-muted">No feedbacks yet.</p>
+        <p className="border-t border-line py-10 text-body text-muted">No feedbacks yet.</p>
       ) : (
         <>
           {summary && (

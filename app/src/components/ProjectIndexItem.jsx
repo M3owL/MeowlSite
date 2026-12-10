@@ -11,14 +11,12 @@ export default function ProjectIndexItem({ project, reviews = [], view, onExpand
   const pinnedReviews = (project.pinnedReviews || [])
     .map((id) => reviewsById.get(String(id)))
     .filter((review) => review && (isAdmin || review.published !== false));
-  const fallback = (
-    <div className="flex h-full w-full items-center justify-center bg-surface-3 font-display text-3xl text-ink/25" aria-hidden="true">
-      {project.title?.charAt(0) || '•'}
-    </div>
-  );
+  /* A flat plate, not a giant initial. The letter was the "no image" avatar
+     cliché applied to a 264px-wide card. */
+  const fallback = <div className="h-full w-full bg-surface-2" aria-hidden="true" />;
 
   return (
-    <article className={`card-interactive overflow-hidden ${project.pinned ? 'border-ink/45' : ''} ${isList ? 'flex items-start gap-4 p-3 sm:gap-5' : 'flex flex-col'}`}>
+    <article className={`card-interactive overflow-hidden ${project.pinned ? 'border-ink/30' : ''} ${isList ? 'flex items-start gap-4 p-3 sm:gap-5' : 'flex flex-col'}`}>
       <div className={`relative shrink-0 overflow-hidden bg-surface-3 ${isList ? 'h-16 w-20 sm:h-[72px] sm:w-32' : 'aspect-[2.3/1] w-full'}`}>
         <SteamImage
           candidates={banners}

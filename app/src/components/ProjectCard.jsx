@@ -174,9 +174,7 @@ export default function ProjectCard({
   const logoX = logoBounds ? clampNumber(rawLogoX, logoBounds.minX, logoBounds.maxX) : rawLogoX;
   const logoY = logoBounds ? clampNumber(rawLogoY, logoBounds.minY, logoBounds.maxY) : rawLogoY;
 
-  const artFallback = (
-    <div className="h-full w-full bg-gradient-to-br from-surface-3 via-surface-2 to-void" />
-  );
+  const artFallback = <div className="h-full w-full bg-surface-2" />;
 
   return (
     <article
@@ -204,8 +202,11 @@ export default function ProjectCard({
             }}
           />
 
+          {/* A flat scrim, not a bottom-up gradient. It unifies artwork that
+              arrives in wildly different palettes, which is the real reason to
+              darken it -- the logo needs a ground, not a vignette. */}
           <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-void/20"
             aria-hidden="true"
           />
 
@@ -224,7 +225,7 @@ export default function ProjectCard({
               <SteamLogo
                 candidates={logos}
                 alt={`${project.title} logo`}
-                className="max-h-10 w-auto max-w-full object-contain drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:max-h-12"
+                className="max-h-10 w-auto max-w-full object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] sm:max-h-12"
               />
             </span>
           )}

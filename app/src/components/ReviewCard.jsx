@@ -1,5 +1,4 @@
 import { avatarFallback, formatDate } from '../lib/format';
-import { useSpotlight } from '../lib/motion';
 import { RatingBadge } from './ui/Stars';
 
 /** Inline icons -- 16px, stroke="currentColor", no Unicode glyphs anywhere. */
@@ -94,7 +93,6 @@ export default function ReviewCard({
   onTogglePublish,
 }) {
   const hidden = admin && !review.published;
-  const spotlight = useSpotlight();
   const date = formatDate(review.date);
 
   // Malformed entries are dropped, not rendered as 0.0 with an empty bar.
@@ -107,9 +105,8 @@ export default function ReviewCard({
 
   return (
     <figure
-      {...spotlight}
-      className={`card-interactive lift spotlight group flex h-full flex-col p-5 sm:p-6 ${
-        hidden ? 'border-dashed border-line-strong opacity-60 grayscale' : ''
+      className={`card-interactive flex h-full flex-col p-5 sm:p-6 ${
+        hidden ? 'border-line-strong opacity-55' : ''
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -182,7 +179,7 @@ export default function ReviewCard({
             className={`btn btn-sm w-full ${
               review.published
                 ? 'border border-line-strong bg-transparent text-ink hover:bg-ink/[0.04]'
-                : 'border border-dashed border-line-strong bg-transparent text-muted hover:text-ink'
+                : 'border border-line-strong bg-transparent text-muted hover:text-ink'
             }`}
           >
             {review.published ? 'Published' : 'Hidden'}

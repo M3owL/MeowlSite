@@ -37,16 +37,6 @@ const VIEW_MODES = [
   { id: 'list', label: 'List' },
 ];
 
-function ViewIcon({ mode }) {
-  return (
-    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      {mode === 'overview' && <><rect x="2" y="2" width="7" height="7" rx="1" /><rect x="11" y="2" width="7" height="7" rx="1" /><rect x="2" y="11" width="7" height="7" rx="1" /><rect x="11" y="11" width="7" height="7" rx="1" /></>}
-      {mode === 'cards' && <><rect x="2" y="3" width="16" height="6" rx="1" /><rect x="2" y="11" width="16" height="6" rx="1" /><path d="M8 3v6M8 11v6" /></>}
-      {mode === 'list' && <><path d="M3 4h2m3 0h9M3 10h2m3 0h9M3 16h2m3 0h9" /></>}
-    </svg>
-  );
-}
-
 /**
  * Portfolio.
  *
@@ -162,15 +152,20 @@ export default function PortfolioTab({
 
   return (
     <div className="relative">
-      <header className="mb-5 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="section-head">
+        <p className="eyebrow section-label">
+          Portfolio / {sorted.length} {sorted.length === 1 ? 'project' : 'projects'}
+        </p>
+
         <div className="min-w-0">
-          <p className="eyebrow">Portfolio / {sorted.length} {sorted.length === 1 ? 'project' : 'projects'}</p>
-          <h2 className="mt-2 text-h1">Game translation projects</h2>
+          <h2 className="text-h1">Game translation projects</h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 section-action">
           {sorted.length > 0 && (
-            <div role="group" aria-label="Portfolio display" className="flex items-center gap-4">
+            /* Plain words, not an icon tab strip. Three ways to look at the
+               same list do not need three pictograms and a sliding underline. */
+            <div role="group" aria-label="Portfolio display" className="flex items-center gap-4 text-caption">
               {VIEW_MODES.map((mode) => (
                 <button
                   key={mode.id}
@@ -179,16 +174,19 @@ export default function PortfolioTab({
                   aria-label={`${mode.label} view`}
                   aria-pressed={viewMode === mode.id}
                   onClick={() => { setFocusProjectId(null); setViewMode(mode.id); }}
-                  className={`-mb-[21px] inline-flex items-center gap-1.5 border-b-2 pb-2 text-caption transition-colors ${viewMode === mode.id ? 'border-ink font-semibold text-ink' : 'border-transparent font-medium text-muted hover:text-ink'}`}
+                  className={`transition-colors duration-250 ease-expo ${
+                    viewMode === mode.id
+                      ? 'font-semibold text-ink'
+                      : 'font-medium text-faint hover:text-ink'
+                  }`}
                 >
-                  <ViewIcon mode={mode.id} />
-                  <span className="hidden sm:inline">{mode.label}</span>
+                  {mode.label}
                 </button>
               ))}
             </div>
           )}
           {isAdmin && (
-            <button type="button" onClick={() => openProjectModal(null)} className="btn-primary shrink-0">
+            <button type="button" onClick={() => openProjectModal(null)} className="btn-primary btn-sm shrink-0">
               <PlusIcon /> Add Project
             </button>
           )}
@@ -196,7 +194,7 @@ export default function PortfolioTab({
       </header>
 
       {sorted.length === 0 ? (
-        <p className="py-16 text-center text-body-lg text-muted">No projects added yet.</p>
+        <p className="border-t border-line py-10 text-body text-muted">No projects added yet.</p>
       ) : (
         viewMode === 'cards' ? (
           <div className="space-y-6">

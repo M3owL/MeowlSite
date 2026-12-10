@@ -24,10 +24,12 @@ export default function ServicesTab({ onNavigate }) {
       </section>
 
       <section aria-labelledby="services-scope">
-        <div className="max-w-2xl">
-          <p className="eyebrow">What I work on</p>
-          <h2 id="services-scope" className="mt-3 text-display-2">The details players notice.</h2>
-          <p className="lead mt-4">From a single set of strings to a full script, the work is shaped around what your game needs.</p>
+        <div className="section-head">
+          <p className="eyebrow section-label">What I work on</p>
+          <div>
+            <h2 id="services-scope" className="text-display-2">The details players notice.</h2>
+            <p className="lead mt-4 max-w-2xl">From a single set of strings to a full script, the work is shaped around what your game needs.</p>
+          </div>
         </div>
         <div className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
           {SERVICES.map((service, index) => (
@@ -46,15 +48,23 @@ export default function ServicesTab({ onNavigate }) {
       </section>
 
       <section aria-labelledby="services-samples">
-        <Reveal as="p" className="eyebrow">A closer look</Reveal>
-        <Reveal as="h2" id="services-samples" className="mt-3 text-display-2">The choices behind the words.</Reveal>
-        <Reveal as="p" className="lead mt-4 max-w-2xl">Three illustrative examples: a line of dialogue, a UI string that has to survive markup and variables, and a simulated machine translation with the proofreading changes marked in the text.</Reveal>
+        <div className="section-head">
+          <Reveal as="p" className="eyebrow section-label">A closer look</Reveal>
+          <div>
+            <Reveal as="h2" id="services-samples" className="text-display-2">The choices behind the words.</Reveal>
+            <Reveal as="p" className="lead mt-4 max-w-2xl">Three illustrative examples: a line of dialogue, a UI string that has to survive markup and variables, and a simulated machine translation with the proofreading changes marked in the text.</Reveal>
+          </div>
+        </div>
         <Reveal className="mt-8"><SampleTranslation /></Reveal>
       </section>
 
       <section aria-labelledby="services-process">
-        <Reveal as="p" className="eyebrow">From brief to delivery</Reveal>
-        <Reveal as="h2" id="services-process" className="mt-3 text-display-2">A straightforward process.</Reveal>
+        <div className="section-head">
+          <Reveal as="p" className="eyebrow section-label">From brief to delivery</Reveal>
+          <div>
+            <Reveal as="h2" id="services-process" className="text-display-2">A straightforward process.</Reveal>
+          </div>
+        </div>
         <ol className="mt-10 grid gap-x-8 gap-y-9 md:grid-cols-2 lg:grid-cols-3">
           {PROCESS.map((item, index) => (
             <Reveal key={item.step} as="li" index={index} className="border-t border-line-strong pt-4">

@@ -55,7 +55,7 @@ export default function Toast({ message, onDismiss }) {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-4 left-4 right-4 z-[300] flex items-start gap-3 rounded-md border border-line-strong bg-surface p-3.5 shadow-e4 transition-[opacity,transform] duration-250 ease-expo sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm ${
+      className={`fixed bottom-4 left-4 right-4 z-[300] flex items-start gap-3 border border-line-strong bg-surface p-3.5 shadow-e4 transition-[opacity,transform] duration-250 ease-expo sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm ${
         closing ? 'translate-y-2 opacity-0' : 'animate-fade-up'
       }`}
     >
@@ -81,7 +81,7 @@ export default function Toast({ message, onDismiss }) {
         type="button"
         onClick={dismiss}
         aria-label="Dismiss notification"
-        className="-mr-1 -mt-1 shrink-0 rounded-sm p-1 text-muted transition-colors duration-250 ease-expo hover:bg-ink/[0.06] hover:text-ink"
+        className="-mr-1 -mt-1 shrink-0 p-1 text-muted transition-colors duration-250 ease-expo hover:bg-ink/[0.06] hover:text-ink"
       >
         <svg
           aria-hidden="true"
