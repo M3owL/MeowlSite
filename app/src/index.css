@@ -361,6 +361,15 @@
 }
 
 @layer utilities {
+  /* `font-mono` is a class name here, not a typeface. Invite codes, Discord
+     handles and rating averages all wanted tabular figures, not a second
+     family, so the family comes from the Tailwind token and this adds only
+     the figure locking. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }

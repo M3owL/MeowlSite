@@ -118,18 +118,13 @@ export default {
           'sans-serif',
         ],
         // Mono is retired as a *typeface* but not as a class name: `font-mono`
-        // is scattered through the app for figures and dates. It now resolves
-        // to the sans with tabular figures, which is what those labels wanted.
-        mono: [
-          '"Source Sans 3"',
-          'ui-sans-serif',
-          'system-ui',
-          'sans-serif',
-          {
-            fontFeatureSettings: '"tnum" 1',
-            fontVariantNumeric: 'tabular-nums',
-          },
-        ],
+        // is scattered through the app for invite codes, handles and averages.
+        // It resolves to the sans. Plain strings only -- Tailwind 3's
+        // fontFamily takes family names, and an options object in the array
+        // is stringified into the stylesheet as `[object Object]`, which
+        // invalidates the whole declaration. The tabular figures those labels
+        // wanted are added to the same class in index.css.
+        mono: ['"Source Sans 3"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
 
       // Fluid scale, tightened. Headlines step down rather than shout. A
