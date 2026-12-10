@@ -272,9 +272,7 @@ export default function AdminTab({
                     <img
                       src={item.pfp || avatarFallback(item.nickname)}
                       alt=""
-                      className="h-9 w-9 shrink-0 rounded-full border border-line-strong object-cover
-                                 ring-2 ring-transparent transition-all duration-250 ease-expo
-                                 group-hover:ring-accent/45"
+                      className="h-9 w-9 shrink-0 rounded-sm border border-line object-cover"
                       onError={(event) => {
                         event.currentTarget.src = avatarFallback(item.nickname);
                       }}
@@ -299,15 +297,15 @@ export default function AdminTab({
                       onClick={() => revokeCode(item.id)}
                       title="Revoke"
                       aria-label={`Revoke code ${item.code}`}
-                      className="btn-quiet shrink-0 text-red-300 hover:bg-red-400/20 hover:text-red-200"
+                      className="btn-quiet shrink-0 text-red-300 hover:bg-red-400/10 hover:text-red-300"
                     >
                       <IconTrash />
                     </button>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 rounded-lg border border-accent/25 bg-accent/[0.07] px-3 py-2.5">
-                  <code className="min-w-0 flex-1 truncate font-mono text-h4 font-semibold tracking-[0.18em] text-accent-2">
+                <div className="flex items-center gap-2 border border-line-strong bg-surface-2 px-3 py-2.5">
+                  <code className="min-w-0 flex-1 truncate text-h4 font-semibold tracking-[0.18em] text-ink">
                     {item.code}
                   </code>
 

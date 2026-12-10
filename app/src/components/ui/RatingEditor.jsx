@@ -20,7 +20,7 @@ export default function RatingEditor({ ratings, onChange }) {
   return (
     <div className="rounded-lg border border-line bg-surface-2/40 p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <span className="text-caption font-semibold text-accent">
+        <span className="text-caption font-semibold text-ink">
           Ratings
           <span className="ml-2 font-mono text-muted">avg {average.toFixed(1)} / 5</span>
         </span>
@@ -77,7 +77,7 @@ export default function RatingEditor({ ratings, onChange }) {
               />
 
               <div className="flex items-center justify-between gap-3 sm:w-32 sm:justify-end">
-                <span className="font-mono text-caption font-semibold text-amber-700">
+                <span className="text-caption font-semibold tabular-nums text-ink">
                   {Number(rating.value).toFixed(1)}
                 </span>
                 <Stars value={rating.value} size="xs" />

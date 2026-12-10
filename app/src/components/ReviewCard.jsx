@@ -113,24 +113,23 @@ export default function ReviewCard({
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3.5">
+        <div className="flex min-w-0 items-center gap-3">
           <img
             src={review.pfp || avatarFallback(review.nickname)}
             alt=""
-            className="h-12 w-12 shrink-0 rounded-full border border-line-strong object-cover ring-2
-                       ring-transparent transition-all duration-250 ease-expo group-hover:ring-accent/45"
+            className="h-10 w-10 shrink-0 rounded-sm border border-line object-cover"
             onError={(event) => {
               event.currentTarget.src = avatarFallback(review.nickname);
             }}
           />
 
           <div className="min-w-0">
-            <p className="truncate font-display text-h4 font-semibold text-ink">
+            <p className="truncate text-body font-semibold text-ink">
               {review.nickname}
             </p>
 
             {review.role && (
-              <p className="truncate text-caption font-medium text-accent">{review.role}</p>
+              <p className="truncate text-caption text-faint">{review.role}</p>
             )}
           </div>
         </div>
@@ -139,54 +138,51 @@ export default function ReviewCard({
       </div>
 
       {review.text && (
-        <blockquote className="mt-5 flex-grow text-body italic text-muted">
+        <blockquote className="mt-4 flex-grow font-display text-body-lg leading-snug text-ink">
           {review.text}
         </blockquote>
       )}
 
       {(review.game_title || review.discord || date) && (
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-faint">
           {review.game_title && (
-            <span className="chip-accent">
+            <span className="inline-flex items-center gap-1.5 text-muted">
               <IconGamepad />
               {review.game_title}
             </span>
           )}
 
-          {review.discord && <span className="chip font-mono">{review.discord}</span>}
+          {review.discord && <span>{review.discord}</span>}
 
-          {date && <span className="text-caption text-faint">{date}</span>}
+          {date && <span>{date}</span>}
         </div>
       )}
 
       {ratings.length > 0 && (
-        <div className="mt-5 grid gap-3 rounded-lg border border-line bg-surface-2/50 p-3.5">
+        <dl className="mt-4 grid grid-cols-2 gap-x-5 border-t border-line pt-3">
           {ratings.map((entry, index) => (
-            <div key={`${entry.category}-${index}`}>
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-caption font-medium text-muted">{entry.category}</span>
-                <span className="font-mono text-caption font-semibold text-accent-2">
-                  {entry.value.toFixed(1)}
-                </span>
-              </div>
-
-              <div className="bar-track mt-2">
-                <div className="bar-fill" style={{ width: `${(entry.value / 5) * 100}%` }} />
-              </div>
+            <div
+              key={`${entry.category}-${index}`}
+              className="flex items-baseline justify-between gap-2 py-1"
+            >
+              <dt className="truncate text-caption text-faint">{entry.category}</dt>
+              <dd className="shrink-0 text-caption tabular-nums text-muted">
+                {entry.value.toFixed(1)}
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       )}
 
       {admin && (
-        <div className="mt-5 border-t border-line pt-4">
+        <div className="mt-4 border-t border-line pt-4">
           <button
             type="button"
             onClick={() => onTogglePublish(review.id, !review.published)}
             className={`btn btn-sm w-full ${
               review.published
-                ? 'border border-accent/30 bg-accent/10 text-accent hover:bg-accent/20'
-                : 'border border-line-strong bg-white/[0.05] text-muted hover:text-ink'
+                ? 'border border-line-strong bg-transparent text-ink hover:bg-ink/[0.04]'
+                : 'border border-dashed border-line-strong bg-transparent text-muted hover:text-ink'
             }`}
           >
             {review.published ? 'Published' : 'Hidden'}
@@ -196,7 +192,7 @@ export default function ReviewCard({
             <button
               type="button"
               onClick={() => onEdit(review)}
-              className="btn btn-sm border border-iris/30 bg-iris/10 text-iris hover:bg-iris/20"
+              className="btn btn-sm border border-line-strong bg-transparent text-ink hover:bg-ink/[0.04]"
             >
               <IconPencil />
               Edit

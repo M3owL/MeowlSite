@@ -7,6 +7,10 @@
  *
  * Tailwind 3 syntax only. Do NOT switch to `@import "tailwindcss"`.
  *
+ * The page is built as a printed specimen: warm paper, ink type, one brick
+ * accent, hairline rules, square corners. Nothing floats, nothing glows, and
+ * nothing is a gradient that could have been a border.
+ *
  * PRIMITIVES AVAILABLE TO COMPONENTS
  *   Surfaces   .glass  .card  .card-interactive  .card-surface  .panel
  *   Buttons    .btn  .btn-primary  .btn-ghost  .btn-quiet  .btn-danger  .btn-sm  .btn-lg
@@ -34,9 +38,14 @@
     --dur-400: 400ms;
     --dur-700: 700ms;
 
-    --shell-h: 72px;
+    --shell-h: 76px;
 
-    color-scheme: dark;
+    --paper: #f2efe6;
+    --ink: #1b1915;
+    --rule: rgba(27, 25, 21, 0.13);
+    --rule-strong: rgba(27, 25, 21, 0.28);
+
+    color-scheme: light;
   }
 
   html {
@@ -49,14 +58,18 @@
     @apply bg-void font-sans text-body text-ink antialiased;
     overflow-x: hidden;
     text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern' 1, 'liga' 1;
   }
 
+  /* A serif headline wants air between the lines and almost no negative
+     tracking -- pull it tighter than -0.02em and the letters collide. */
   h1,
   h2,
   h3,
   h4 {
-    @apply font-display font-semibold text-ink;
+    @apply font-display font-normal text-ink;
     text-wrap: balance;
+    font-feature-settings: 'kern' 1, 'liga' 1, 'dlig' 1;
   }
 
   p {
@@ -65,33 +78,33 @@
 
   /* Visible focus ring for keyboard users, without an ugly default outline. */
   :focus-visible {
-    outline: 2px solid theme('colors.accent.DEFAULT');
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 2px;
   }
 
   ::selection {
-    background: rgba(144, 217, 188, 0.32);
-    color: #eef1e9;
+    background: rgba(154, 59, 40, 0.16);
+    color: #1b1915;
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #101a1f;
+    background: #eae5d8;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(190, 215, 202, 0.32);
-    border: 2px solid #101a1f;
+    background: rgba(27, 25, 21, 0.28);
+    border: 3px solid #eae5d8;
     border-radius: 99px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(144, 217, 188, 0.55);
+    background: rgba(27, 25, 21, 0.45);
   }
 
   /* Images never overflow their frame. */
@@ -106,58 +119,56 @@
   /* ------------------------------------------------------------- surfaces */
 
   .glass {
-    background: rgba(20, 33, 39, 0.94);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(220, 237, 226, 0.12);
+    background: rgba(250, 248, 242, 0.97);
+    border: 1px solid var(--rule);
   }
 
   .card {
-    @apply relative rounded-xl border border-line bg-surface shadow-e2;
+    @apply relative rounded-md border border-line bg-surface;
   }
 
-  /* Adds the hover lift + accent bloom. Pair with `.lift` for the transform. */
+  /* Hover darkens the rule. It does not lift, scale, bloom or glow. */
   .card-interactive {
-    @apply card transition-all duration-400 ease-expo;
+    @apply card transition-colors duration-250 ease-expo;
   }
 
   .card-interactive:hover {
-    @apply border-accent/35 shadow-e4;
+    @apply border-line-strong;
   }
 
   .card-surface {
-    @apply rounded-xl border border-line bg-surface shadow-e2;
+    @apply rounded-md border border-line bg-surface;
   }
 
   .panel {
-    @apply rounded-2xl border border-line bg-surface-2/60 p-6 shadow-e3;
+    @apply rounded-lg border border-line bg-surface p-6 sm:p-7;
   }
 
   /* -------------------------------------------------------------- buttons */
 
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-lg font-semibold
-           transition-all duration-250 ease-expo
-           disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-sm font-semibold
+           transition-colors duration-250 ease-expo
+           disabled:cursor-not-allowed disabled:opacity-45;
   }
 
   .btn-primary {
-    @apply btn bg-accent px-5 py-2.5 text-body text-void shadow-glow-sm
-           hover:bg-accent-2 hover:shadow-glow active:scale-[0.98];
+    @apply btn bg-ink px-5 py-2.5 text-body text-void
+           hover:bg-accent;
   }
 
   .btn-ghost {
-    @apply btn border border-line-strong bg-white/[0.03] px-5 py-2.5 text-body text-ink
-           hover:border-accent/40 hover:bg-white/[0.07] active:scale-[0.98];
+    @apply btn border border-line-strong bg-transparent px-5 py-2.5 text-body text-ink
+           hover:border-ink hover:bg-ink/[0.04];
   }
 
   .btn-quiet {
-    @apply btn px-3 py-2 text-caption text-muted hover:bg-white/[0.06] hover:text-ink;
+    @apply btn px-3 py-2 text-caption text-muted hover:bg-ink/[0.05] hover:text-ink;
   }
 
   .btn-danger {
-    @apply btn border border-red-400/30 bg-red-400/10 px-3 py-1.5 text-caption text-red-200
-           hover:bg-red-400/20;
+    @apply btn border border-red-400/40 bg-transparent px-3 py-1.5 text-caption text-red-300
+           hover:bg-red-400/10;
   }
 
   .btn-sm {
@@ -165,13 +176,13 @@
   }
 
   .btn-lg {
-    @apply px-7 py-3.5 text-body-lg;
+    @apply px-6 py-3 text-body;
   }
 
   /* ---------------------------------------------------------------- forms */
 
   .form-label {
-    @apply mb-1.5 block text-caption font-semibold text-muted;
+    @apply mb-1.5 block text-caption font-semibold text-ink;
   }
 
   .form-hint {
@@ -179,25 +190,25 @@
   }
 
   .form-input {
-    @apply w-full rounded-md border border-line-strong bg-surface-2/80 px-3.5 py-2.5 text-body text-ink
-           placeholder:text-faint transition-all duration-250 ease-expo;
+    @apply w-full rounded-sm border border-line-strong bg-surface px-3 py-2.5 text-body text-ink
+           placeholder:text-faint transition-colors duration-250 ease-expo;
   }
 
   .form-input:focus {
-    @apply border-accent/60 bg-surface-3/80 outline-none ring-1 ring-accent/30;
+    @apply border-accent bg-surface outline-none ring-1 ring-accent/25;
   }
 
   /* --------------------------------------------------------------- layout */
 
   .container-page {
     width: 100%;
-    max-width: 80rem;
+    max-width: 78rem;
     margin-inline: auto;
-    padding-inline: clamp(1rem, 4vw, 2.5rem);
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
   }
 
   .section {
-    padding-block: clamp(3rem, 7vw, 6rem);
+    padding-block: clamp(3rem, 6vw, 5rem);
   }
 
   .section-head {
@@ -206,13 +217,15 @@
   }
 
   .divider {
-    @apply h-px w-full border-0 bg-gradient-to-r from-transparent via-line-strong to-transparent;
+    @apply h-px w-full border-0 bg-line-strong;
   }
 
   /* ---------------------------------------------------------------- type */
 
+  /* A running head, not a label. Ink at 60% reads as furniture; accent on
+     every section is what made the page look machine-assembled. */
   .eyebrow {
-    @apply font-display text-eyebrow font-semibold uppercase text-accent;
+    @apply font-sans text-eyebrow font-semibold uppercase text-faint;
   }
 
   .lead {
@@ -230,16 +243,16 @@
   /* ------------------------------------------------------------ feedback */
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white/[0.04]
-           px-2.5 py-1 text-caption font-medium text-muted;
+    @apply inline-flex items-center gap-1.5 rounded-sm border border-line px-2 py-0.5
+           text-caption font-medium text-muted;
   }
 
   .chip-accent {
-    @apply chip border-accent/30 bg-accent/10 text-accent;
+    @apply chip border-accent/35 bg-accent/[0.06] text-accent;
   }
 
   .skeleton {
-    @apply relative overflow-hidden rounded-md bg-white/[0.05];
+    @apply relative overflow-hidden rounded-sm bg-ink/[0.05];
   }
 
   /* Raw animation rather than `@apply animate-shimmer`: the keyframes are
@@ -251,27 +264,37 @@
     inset: 0;
     transform: translateX(-100%);
     animation: shimmer 1.6s ease-in-out infinite;
-    background: linear-gradient(90deg, transparent, rgba(220, 237, 226, 0.07), transparent);
+    background: linear-gradient(90deg, transparent, rgba(27, 25, 21, 0.05), transparent);
   }
 
   .bar-track {
-    @apply h-1.5 w-full overflow-hidden rounded-full bg-ink/[0.08];
+    @apply h-[3px] w-full overflow-hidden rounded-none bg-ink/[0.12];
   }
 
   .bar-fill {
-    @apply h-full rounded-full bg-gradient-to-r from-accent-3 to-accent;
+    @apply h-full rounded-none bg-ink;
   }
 
   /* ---------------------------------------------------------------- tabs */
 
   .tab-strip {
-    @apply hide-scrollbar flex items-center gap-1 overflow-x-auto;
+    @apply hide-scrollbar flex items-center gap-0 overflow-x-auto;
   }
 
   .tab-item {
-    @apply relative shrink-0 whitespace-nowrap rounded-lg px-4 py-2.5 text-caption font-semibold
+    @apply relative shrink-0 whitespace-nowrap px-2.5 py-2 text-caption font-medium
            text-muted transition-colors duration-250 ease-expo
            hover:text-ink;
+  }
+
+  /* Five labels plus their padding came to 380px inside a 350px strip on a
+     390px phone, so the strip scrolled 30px and clipped "About" to "ut" the
+     moment you tapped the last tab. Tighter padding below 640px keeps the whole
+     set on screen; the strip can still scroll on anything narrower. */
+  @media (min-width: 640px) {
+    .tab-item {
+      @apply px-3.5;
+    }
   }
 
   .tab-item[aria-selected='true'] {
@@ -280,11 +303,11 @@
 
   /* ------------------------------------------------------------ ambience */
 
+  /* Flat paper. The radial bloom that used to live here was doing the work
+     that a good type scale should do. */
   .ambient {
     @apply pointer-events-none fixed inset-0 z-0 overflow-hidden;
-    background:
-      radial-gradient(ellipse 64% 48% at 50% -10%, rgba(144, 217, 188, 0.08), transparent 75%),
-      #0b1216;
+    background: var(--paper);
   }
 
   .aurora-blob {
@@ -294,13 +317,14 @@
     will-change: transform;
   }
 
+  /* Paper fibre. Light enough to feel like stock, not like a filter. */
   .grain::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.045;
+    opacity: 0.035;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
@@ -328,29 +352,28 @@
 
   .reveal {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(14px);
     transition:
       opacity var(--dur-700) var(--ease-expo),
-      transform var(--dur-700) var(--ease-expo),
-      filter var(--dur-700) var(--ease-expo);
-    transition-delay: calc(var(--i, 0) * 70ms);
+      transform var(--dur-700) var(--ease-expo);
+    transition-delay: calc(var(--i, 0) * 60ms);
     will-change: opacity, transform;
   }
 
   .reveal-left {
-    transform: translateX(-24px);
+    transform: translateX(-18px);
   }
 
   .reveal-right {
-    transform: translateX(24px);
+    transform: translateX(18px);
   }
 
   .reveal-scale {
-    transform: scale(0.96);
+    transform: scale(0.985);
   }
 
   .reveal-blur {
-    filter: blur(10px);
+    filter: none;
   }
 
   .reveal.is-visible {
@@ -359,15 +382,13 @@
     filter: none;
   }
 
+  /* Kept as a class because callers pass it; the movement is gone. */
   .lift {
-    transition:
-      transform var(--dur-400) var(--ease-expo),
-      box-shadow var(--dur-400) var(--ease-expo),
-      border-color var(--dur-400) var(--ease-expo);
+    transition: border-color var(--dur-250) var(--ease-expo);
   }
 
   .lift:hover {
-    transform: translateY(-4px);
+    transform: none;
   }
 
   /* Cursor-following highlight. Set --mx / --my from JS (or leave centred). */
@@ -385,7 +406,7 @@
     transition: opacity var(--dur-250) var(--ease-expo);
     background: radial-gradient(
       220px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(144, 217, 188, 0.08),
+      rgba(154, 59, 40, 0.045),
       transparent 65%
     );
   }
@@ -419,10 +440,6 @@
     transform: none !important;
     filter: none !important;
   }
-
-  .lift:hover {
-    transform: none !important;
-  }
 }
 
 /*
@@ -454,18 +471,18 @@
   }
 }
 
-/* Portfolio landing composition */
+/* --------------------------------------------------------------- landing */
 @layer components {
   .hero-layout {
     display: grid;
-    gap: clamp(2.5rem, 6vw, 5rem);
-    align-items: center;
-    padding-block: clamp(3rem, 7vw, 7rem);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 4vw, 3.5rem);
   }
 
   @media (min-width: 960px) {
     .hero-layout {
-      grid-template-columns: minmax(0, 1.18fr) minmax(340px, 0.82fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
     }
   }
 
@@ -475,74 +492,82 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .75rem;
-    color: theme('colors.accent.DEFAULT');
-    font-size: .75rem;
-    font-weight: 700;
-    letter-spacing: .16em;
+    gap: .6rem;
+    color: #6b6558;
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .14em;
     text-transform: uppercase;
   }
 
-  .hero-kicker-line { width: 1.5rem; height: 1px; background: currentColor; }
+  .hero-kicker-line { width: 1.75rem; height: 1px; background: currentColor; }
 
   .hero-title {
-    margin-top: 2rem;
-    font-size: clamp(3.5rem, 7.2vw, 7.2rem);
-    line-height: .98;
-    letter-spacing: -.065em;
-    font-weight: 600;
+    margin-top: 1.75rem;
+    font-size: clamp(2.6rem, 5vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -.022em;
+    font-weight: 400;
   }
 
-  .hero-title-accent { color: theme('colors.accent.DEFAULT'); }
+  /* The second line is set in italic, not in another colour alone -- the
+     change of voice is typographic, which is what a real editor would do. */
+  .hero-title-accent {
+    color: #9a3b28;
+    font-style: italic;
+  }
 
   .hero-subtitle {
-    margin-top: 2rem;
-    color: theme('colors.ink');
+    margin-top: 1.75rem;
+    color: #1b1915;
     font-family: theme('fontFamily.display');
-    font-size: clamp(1.2rem, 2vw, 1.55rem);
-    font-weight: 500;
+    font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+    line-height: 1.4;
+    font-weight: 400;
   }
 
   .hero-proof {
     overflow: hidden;
-    border: 1px solid theme('colors.line-strong');
-    border-radius: 1.25rem;
-    background: linear-gradient(155deg, #1d3034 0%, #142127 52%, #101b21 100%);
-    box-shadow: 0 30px 70px -38px rgba(0, 0, 0, .8);
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    background: #faf8f2;
   }
 
   .hero-bottom-rule {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    border-top: 1px solid theme('colors.line-strong');
-    padding-top: 1rem;
-    color: theme('colors.faint');
-    font-family: theme('fontFamily.mono');
-    font-size: .7rem;
-    letter-spacing: .08em;
+    border-top: 1px solid var(--rule);
+    padding-top: .85rem;
+    color: #6b6558;
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .12em;
     text-transform: uppercase;
   }
 
   .about-editorial {
     display: grid;
     gap: 2.5rem;
-    padding-block: clamp(5rem, 10vw, 9rem);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
   }
 
   @media (min-width: 768px) {
-    .about-editorial { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 7rem); }
+    .about-editorial { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 6rem); }
   }
 
+  /* A tinted band, ruled top and bottom. It reads as a page break rather than
+     as a card floating on the page. */
   .closing-panel {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 2rem;
-    border: 1px solid theme('colors.line-strong');
-    border-radius: 1.25rem;
-    padding: clamp(2rem, 5vw, 4rem);
-    background: linear-gradient(125deg, #1e3736, #15262b 58%, #142127);
+    border-top: 2px solid #1b1915;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    padding: clamp(2rem, 4.5vw, 3.5rem) 0;
+    background: transparent;
   }
 }

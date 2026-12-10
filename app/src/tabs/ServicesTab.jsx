@@ -5,7 +5,11 @@ import SampleTranslation from '../components/SampleTranslation';
 
 export default function ServicesTab({ onNavigate }) {
   return (
-    <div className="mx-auto max-w-6xl space-y-20 sm:space-y-28">
+    <div className="mx-auto max-w-6xl space-y-16 sm:space-y-24">
+      {/* The copy column is deliberately shorter than the rate card. Pinning the
+          meta line to the bottom was tried and reverted: it put a rule 240px
+          below the paragraph it belongs to, which reads as an orphan. The
+          ragged bottom of an asymmetric hero is the honest outcome. */}
       <section className="grid gap-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-14" aria-labelledby="services-heading">
         <header className="pt-2 lg:pt-8">
           <p className="eyebrow">Services / EN → PL</p>
@@ -29,7 +33,7 @@ export default function ServicesTab({ onNavigate }) {
           {SERVICES.map((service, index) => (
             <Reveal key={service.id} as="article" index={index} className={`border-t border-line-strong pt-5 ${service.id === 'lqa' ? 'md:col-span-2' : ''}`}>
               <div className="flex items-start gap-5">
-                <span className="shrink-0 font-mono text-caption text-accent">0{index + 1}</span>
+                <span className="shrink-0 pt-1 text-caption font-semibold tabular-nums text-faint">0{index + 1}</span>
                 <div>
                   <h3 className="text-h3">{service.title}</h3>
                   <p className="mt-2 text-body font-medium text-ink/85">{service.summary}</p>
@@ -53,9 +57,9 @@ export default function ServicesTab({ onNavigate }) {
         <Reveal as="h2" id="services-process" className="mt-3 text-display-2">A straightforward process.</Reveal>
         <ol className="mt-10 grid gap-x-8 gap-y-9 md:grid-cols-2 lg:grid-cols-3">
           {PROCESS.map((item, index) => (
-            <Reveal key={item.step} as="li" index={index} className="border-t border-line pt-5">
-              <span className="font-mono text-caption text-accent">{item.step} / 06</span>
-              <h3 className="mt-5 text-h4">{item.title}</h3>
+            <Reveal key={item.step} as="li" index={index} className="border-t border-line-strong pt-4">
+              <span className="text-caption font-semibold tabular-nums text-faint">{item.step} / 06</span>
+              <h3 className="mt-4 text-h4 font-semibold">{item.title}</h3>
               <p className="mt-2 text-body text-muted">{item.detail}</p>
             </Reveal>
           ))}

@@ -62,10 +62,10 @@ export default function Stars({ value, size = 'sm' }) {
       role="img"
       aria-label={`${rating.toFixed(1)} out of 5`}
     >
-      <StarRow size={px} className="text-line-strong" />
+      <StarRow size={px} className="text-ink/15" />
 
       <span
-        className="absolute inset-y-0 left-0 flex overflow-hidden text-amber-600"
+        className="absolute inset-y-0 left-0 flex overflow-hidden text-ink"
         style={{ width: `${percent}%` }}
         aria-hidden="true"
       >
@@ -83,7 +83,7 @@ export function RatingBadge({ ratings, size = 'sm' }) {
 
   return (
     <div className="flex shrink-0 flex-col items-end gap-1">
-      <span className="font-mono text-caption font-semibold text-amber-700">
+      <span className="text-caption font-semibold tabular-nums text-ink">
         {average.toFixed(1)} / 5
       </span>
       <Stars value={average} size={size} />

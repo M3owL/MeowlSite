@@ -4,8 +4,14 @@
  * Tailwind 3. Do NOT introduce Tailwind 4 syntax (@import "tailwindcss" /
  * @tailwindcss/postcss) -- postcss.config.js and app/src/index.css would break.
  *
- * The legacy names `dark` / `darker` / `accent` are kept registered on purpose so
- * that any component which has not been rewritten yet still renders correctly.
+ * DIRECTION: a printed specimen sheet, not a product landing page. Warm paper,
+ * ink type, one brick accent, hairline rules, square corners. Hierarchy comes
+ * from type size and space, never from glow, gradient or elevation.
+ *
+ * The token NAMES are unchanged (`void`, `surface`, `ink`, `muted`, `faint`,
+ * `line`, `accent`) because every component already speaks them -- the palette
+ * behind them is what moved. The legacy `dark` / `darker` aliases stay
+ * registered so anything not yet rewritten still resolves.
  */
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -19,92 +25,144 @@ export default {
 
       colors: {
         // ---- legacy aliases (do not remove) --------------------------------
-        dark: '#101a1f',
-        darker: '#0b1216',
+        dark: '#eae5d8',
+        darker: '#f2efe6',
 
         // ---- surfaces ------------------------------------------------------
-        void: '#0b1216',
+        // `void` is the page itself; it is also the "paper" colour used for
+        // type that sits on ink-filled elements (buttons, chips over artwork).
+        void: '#f2efe6',
         surface: {
-          DEFAULT: '#142127',
-          2: '#1a2a30',
-          3: '#22353a',
+          DEFAULT: '#faf8f2',
+          2: '#f0ecdf',
+          3: '#e5dfd0',
         },
 
         // ---- hairlines -----------------------------------------------------
-        line: 'rgba(220, 237, 226, 0.10)',
-        'line-strong': 'rgba(220, 237, 226, 0.20)',
+        line: 'rgba(27, 25, 21, 0.13)',
+        'line-strong': 'rgba(27, 25, 21, 0.28)',
 
         // ---- accent --------------------------------------------------------
-        // `accent` stays a DEFAULT-carrying scale so `text-accent`,
-        // `bg-accent/20`, `border-accent/70` and `from-accent` keep working.
+        // One brick red, used for emphasis and nothing else. `accent` stays a
+        // DEFAULT-carrying scale so `text-accent`, `bg-accent/10`,
+        // `border-accent/35` and `from-accent` keep working.
         accent: {
-          DEFAULT: '#90d9bc',
-          2: '#b8ecd0',
-          3: '#376c63',
+          DEFAULT: '#9a3b28',
+          2: '#7c2c1d',
+          3: '#c08063',
         },
-        iris: '#d5bd8b',
+        iris: '#6f6244',
 
         // ---- type ----------------------------------------------------------
-        ink: '#eef1e9',
-        muted: '#b0beb8',
-        faint: '#91a29b',
+        ink: '#1b1915',
+        muted: '#55504a',
+        // 4.0:1 on paper was below AA for the 13px captions this is used on.
+        // #6b6558 measures 5.0:1 and still reads as secondary.
+        faint: '#6b6558',
+
+        // ---- status --------------------------------------------------------
+        // Overriding the shades the components actually use keeps a single
+        // palette. Raw `text-emerald-400` on paper would glow; these do not.
+        red: {
+          50: '#f8ece8',
+          100: '#f0d9d3',
+          200: '#8e2f21',
+          300: '#7a281c',
+          400: '#a8402f',
+          500: '#9a3b28',
+          600: '#7c2c1d',
+        },
+        rose: {
+          200: '#8e3b34',
+          400: '#a8402f',
+        },
+        emerald: {
+          200: '#27573f',
+          400: '#2e6b4c',
+          500: '#2e6b4c',
+        },
+        amber: {
+          200: '#7a5a1e',
+          300: '#8a6420',
+          600: '#a07a2a',
+          700: '#8a6420',
+        },
       },
 
       fontFamily: {
         sans: [
+          '"Instrument Sans"',
           'Inter',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',
           'Segoe UI',
-          'Roboto',
           'Helvetica Neue',
           'Arial',
           'sans-serif',
         ],
+        // An old-style serif carries the headlines. It has more character at
+        // 64px than any geometric sans, and it is the single clearest signal
+        // that a person set this page rather than a template.
         display: [
-          'Space Grotesk',
+          'Newsreader',
+          'Iowan Old Style',
+          'Georgia',
+          'Times New Roman',
+          'serif',
+        ],
+        // Mono is retired as a *typeface* but not as a class name: `font-mono`
+        // is scattered through the app for figures and dates. It now resolves
+        // to the sans with tabular figures, which is what those labels wanted.
+        mono: [
+          '"Instrument Sans"',
           'Inter',
           'ui-sans-serif',
           'system-ui',
-          'Segoe UI',
           'sans-serif',
+          {
+            fontFeatureSettings: '"tnum" 1, "ss01" 1',
+            fontVariantNumeric: 'tabular-nums',
+          },
         ],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
 
-      // Fluid scale. Replaces the ad-hoc text-3xl / text-4xl / text-[10px] mix.
+      // Fluid scale, tightened. Headlines step down rather than shout.
       fontSize: {
-        'display-1': ['clamp(2.75rem, 6.2vw, 5rem)', { lineHeight: '1.02', letterSpacing: '-0.03em' }],
-        'display-2': ['clamp(2rem, 4.4vw, 3.5rem)', { lineHeight: '1.06', letterSpacing: '-0.025em' }],
-        h1: ['clamp(1.875rem, 3.4vw, 2.75rem)', { lineHeight: '1.12', letterSpacing: '-0.02em' }],
-        h2: ['clamp(1.5rem, 2.6vw, 2rem)', { lineHeight: '1.2', letterSpacing: '-0.015em' }],
-        h3: ['1.25rem', { lineHeight: '1.3', letterSpacing: '-0.01em' }],
-        h4: ['1.0625rem', { lineHeight: '1.4' }],
-        'body-lg': ['1.0625rem', { lineHeight: '1.7' }],
-        body: ['0.9375rem', { lineHeight: '1.65' }],
-        caption: ['0.8125rem', { lineHeight: '1.5' }],
-        eyebrow: ['0.75rem', { lineHeight: '1', letterSpacing: '0.16em' }],
+        'display-1': ['clamp(2.5rem, 4.6vw, 4rem)', { lineHeight: '1.04', letterSpacing: '-0.022em' }],
+        'display-2': ['clamp(1.75rem, 3vw, 2.5rem)', { lineHeight: '1.12', letterSpacing: '-0.018em' }],
+        h1: ['clamp(1.625rem, 2.4vw, 2.125rem)', { lineHeight: '1.18', letterSpacing: '-0.014em' }],
+        h2: ['clamp(1.375rem, 1.9vw, 1.625rem)', { lineHeight: '1.24', letterSpacing: '-0.012em' }],
+        h3: ['1.1875rem', { lineHeight: '1.35', letterSpacing: '-0.008em' }],
+        h4: ['1rem', { lineHeight: '1.45' }],
+        'body-lg': ['1.0625rem', { lineHeight: '1.72' }],
+        body: ['0.9375rem', { lineHeight: '1.68' }],
+        caption: ['0.8125rem', { lineHeight: '1.55' }],
+        eyebrow: ['0.6875rem', { lineHeight: '1', letterSpacing: '0.14em' }],
       },
 
+      // Square. A printed sheet does not have 28px corners.
       borderRadius: {
-        sm: '6px',
-        md: '10px',
-        lg: '14px',
-        xl: '20px',
-        '2xl': '28px',
-        '3xl': '36px',
+        sm: '2px',
+        md: '3px',
+        lg: '4px',
+        xl: '5px',
+        '2xl': '6px',
+        '3xl': '8px',
       },
 
+      // Depth is not a design tool here. Cards sit on the page, they do not
+      // float above it, so the elevation ramp is almost flat and the glows are
+      // gone entirely (they are still named so old classes resolve).
       boxShadow: {
-        e1: '0 1px 3px rgba(0, 0, 0, 0.16)',
-        e2: '0 8px 24px -10px rgba(0, 0, 0, 0.28)',
-        e3: '0 20px 50px -20px rgba(0, 0, 0, 0.38)',
-        e4: '0 24px 60px -18px rgba(0, 0, 0, 0.48)',
-        glow: '0 0 0 1px rgba(144, 217, 188, 0.16), 0 10px 30px -15px rgba(144, 217, 188, 0.20)',
-        'glow-sm': '0 8px 24px -14px rgba(144, 217, 188, 0.35)',
-        'glow-lg': '0 0 0 1px rgba(144, 217, 188, 0.2), 0 14px 34px -14px rgba(144, 217, 188, 0.25)',
-        hairline: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
+        e1: '0 1px 1px rgba(27, 25, 21, 0.04)',
+        e2: '0 1px 2px rgba(27, 25, 21, 0.05)',
+        e3: '0 6px 20px -16px rgba(27, 25, 21, 0.28)',
+        e4: '0 14px 36px -22px rgba(27, 25, 21, 0.32)',
+        glow: 'none',
+        'glow-sm': 'none',
+        'glow-lg': 'none',
+        hairline: 'none',
       },
 
       // Named `expo` / `spring` / `soft` rather than `out` on purpose: overriding
@@ -124,10 +182,9 @@ export default {
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
-        // Named `grid-lines` / `grid-size` so the image and the size utilities
-        // do not collide on a single `bg-grid` class.
+        // Kept for compatibility; nothing paints it any more.
         'grid-lines':
-          'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
+          'linear-gradient(to right, rgba(27,25,21,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(27,25,21,0.05) 1px, transparent 1px)',
       },
 
       backgroundSize: {
@@ -151,12 +208,12 @@ export default {
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         scaleIn: {
-          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '0%': { opacity: '0', transform: 'scale(0.985)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
         blurIn: {
-          '0%': { opacity: '0', filter: 'blur(10px)' },
-          '100%': { opacity: '1', filter: 'blur(0)' },
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
         },
         slideInRight: {
           '0%': { opacity: '0', transform: 'translateX(24px)' },
@@ -169,12 +226,12 @@ export default {
 
         // ---- tab transitions ----------------------------------------------
         tabIn: {
-          '0%': { opacity: '0', transform: 'translateY(10px)', filter: 'blur(6px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)', filter: 'blur(0)' },
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         tabOut: {
-          '0%': { opacity: '1', transform: 'translateY(0)', filter: 'blur(0)' },
-          '100%': { opacity: '0', transform: 'translateY(-8px)', filter: 'blur(6px)' },
+          '0%': { opacity: '1', transform: 'translateY(0)' },
+          '100%': { opacity: '0', transform: 'translateY(-4px)' },
         },
 
         // ---- ambience ------------------------------------------------------
@@ -213,13 +270,13 @@ export default {
 
         // entrance
         'fade-up': 'fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'scale-in': 'scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'blur-in': 'blurIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'scale-in': 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'blur-in': 'blurIn 0.4s ease-out forwards',
         'slide-in-right': 'slideInRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         'slide-in-down': 'slideInDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
 
         // tabs
-        'tab-in': 'tabIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'tab-in': 'tabIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         'tab-out': 'tabOut 0.15s cubic-bezier(0.65, 0, 0.35, 1) forwards',
 
         // ambience

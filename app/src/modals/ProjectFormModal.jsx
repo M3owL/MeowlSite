@@ -62,7 +62,7 @@ function Section({ title, hint, children }) {
   return (
     <section className="space-y-3">
       <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
-        <h3 className="font-display text-caption font-semibold uppercase tracking-[0.14em] text-accent">
+        <h3 className="font-display text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink">
           {title}
         </h3>
         {hint && <span className="shrink-0 text-caption text-faint">{hint}</span>}
@@ -148,7 +148,7 @@ function ImageSlot({ label, hint, url, busy, onPick, onClear }) {
     <div className="rounded-lg border border-line bg-surface-2/50 p-3">
       <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <span className="block text-caption font-semibold text-accent">{label}</span>
+          <span className="block text-caption font-semibold text-ink">{label}</span>
           <p className="truncate text-caption text-faint">{hint}</p>
         </div>
 
@@ -556,7 +556,7 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                     aria-live="polite"
                     className="rounded-lg border border-accent/20 bg-accent/[0.05] p-4"
                   >
-                    <p className="text-caption font-semibold text-accent">Generated description</p>
+                    <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink">Generated description</p>
                     <p className="mt-2 text-body text-ink">{generatedReport}</p>
                     <p className="mt-2 text-caption text-faint">
                       Rewritten each time the work areas change. Switch to “Write it myself” to keep
@@ -594,7 +594,7 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                   reviews.map((review) => (
                     <label
                       key={review.id}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors duration-250 ease-expo hover:bg-white/[0.05]"
+                      className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors duration-250 ease-expo hover:bg-ink/[0.05]"
                     >
                       <input
                         type="checkbox"
@@ -606,7 +606,7 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                       <img
                         src={review.pfp || avatarFallback(review.nickname)}
                         alt=""
-                        className="h-6 w-6 shrink-0 rounded-full object-cover"
+                        className="h-6 w-6 shrink-0 rounded-sm object-cover"
                         onError={(event) => {
                           event.currentTarget.src = avatarFallback(review.nickname);
                         }}
@@ -702,7 +702,7 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                 <li className="flex items-start gap-2 text-caption">
                   <span className="w-24 shrink-0 text-faint">Background</span>
                   {resolvedBanner ? (
-                    <span className="min-w-0 truncate font-mono text-accent-2">
+                    <span className="min-w-0 truncate text-ink">
                       {resolvedBanner.split('/').pop()}
                     </span>
                   ) : (
@@ -715,7 +715,7 @@ export default function ProjectFormModal({ project, reviews, onSave, onCancel, o
                   <span
                     className={`min-w-0 break-words ${
                       logoNote.tone === 'ok'
-                        ? 'font-mono text-accent-2'
+                        ? 'text-ink'
                         : logoNote.tone === 'warn'
                           ? 'text-amber-200'
                           : 'text-faint'

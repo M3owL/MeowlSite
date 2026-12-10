@@ -102,7 +102,7 @@ export default function ReviewFormModal({ review, onSave, onCancel, onError }) {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Avatar" hint="Optional">
               <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-surface-2 text-faint">
+                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-sm border border-line bg-surface-2 text-faint">
                   {form.pfp ? (
                     <img src={form.pfp} alt="" className="h-full w-full object-cover" />
                   ) : (

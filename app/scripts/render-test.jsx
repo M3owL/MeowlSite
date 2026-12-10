@@ -259,7 +259,7 @@ const portfolio = render(
 );
 expect('portfolio lists projects', portfolio, 'Stardew Valley', 'Second', 'Add Project');
 expect('portfolio offers three display modes', portfolio, 'Overview view', 'Cards view', 'List view');
-expect('default portfolio shows pinned feedback on projects', portfolio, 'Pinned reviews', 'Great work on the Polish localization.', 'Studio Dev', '★ 4.8');
+expect('default portfolio shows pinned feedback on projects', portfolio, 'Pinned reviews', 'Great work on the Polish localization.', 'Studio Dev', '4.8 / 5');
 const overviewItem = render(
   'compact pinned project',
   <ProjectIndexItem project={{ ...project, pinned: true, workScope: ['game_text'] }} reviews={[review]} view="overview" onExpand={noop} isAdmin={false} onEdit={noop} />,

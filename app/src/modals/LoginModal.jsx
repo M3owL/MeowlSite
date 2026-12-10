@@ -79,7 +79,7 @@ export default function LoginModal({ onSuccess, onCancel }) {
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-accent/25 bg-accent/10 text-accent shadow-glow-sm"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-sm border border-line-strong bg-surface-2 text-ink"
           >
             <svg
               viewBox="0 0 24 24"

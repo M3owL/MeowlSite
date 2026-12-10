@@ -12,7 +12,7 @@ function ArrowRight() {
 
 function StatValue({ value, suffix, active }) {
   const count = useCountUp(value, active);
-  return <span className="font-display text-h1 font-semibold leading-none text-ink">{count.toLocaleString('en-US')}<span className="text-accent">{suffix}</span></span>;
+  return <span className="font-display text-display-2 leading-none text-ink">{count.toLocaleString('en-US')}<span className="text-accent">{suffix}</span></span>;
 }
 
 export default function AboutTab({ metrics = {}, onNavigate }) {
@@ -39,7 +39,7 @@ export default function AboutTab({ metrics = {}, onNavigate }) {
           <p className="lead mt-5 max-w-xl">{ABOUT.intro}</p>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-caption">
-            <span className="inline-flex items-center gap-2 text-ink"><span className="h-1.5 w-1.5 rounded-full bg-accent" /> English → Polish</span>
+            <span className="inline-flex items-center gap-2 text-ink"><span className="h-1.5 w-1.5 rounded-full bg-ink/60" /> English → Polish</span>
             <span className="text-faint">{ABOUT.focus}</span>
           </div>
 
@@ -52,36 +52,39 @@ export default function AboutTab({ metrics = {}, onNavigate }) {
             </button>
           </div>
           <p className="mt-7 flex items-center gap-2 text-caption text-muted">
-            <span className="h-2 w-2 rounded-full bg-accent" />{BRAND.availability.label}
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />{BRAND.availability.label}
           </p>
         </div>
 
         <aside className="hero-proof" aria-label="Illustrative translation sample">
-          <div className="flex items-center justify-between border-b border-line px-6 py-5 sm:px-8">
+          <div className="flex items-baseline justify-between border-b border-line px-6 py-4 sm:px-7">
             <span className="eyebrow">The craft in practice</span>
-            <span className="font-mono text-xs text-faint">EN / PL</span>
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-faint">EN / PL</span>
           </div>
-          <div className="px-6 py-8 sm:px-8 sm:py-10">
-            <p className="font-mono text-xs uppercase tracking-widest text-faint">Original · illustrative example</p>
-            <p className="mt-4 max-w-sm font-display text-xl leading-snug text-muted sm:text-2xl">“{sample.source}”</p>
-            <div className="my-8 flex items-center gap-4"><span className="h-px flex-1 bg-line-strong" /><span className="text-accent">↓</span><span className="h-px flex-1 bg-line-strong" /></div>
-            <p className="font-mono text-xs uppercase tracking-widest text-accent">Localized for Polish players</p>
-            <p className="mt-4 max-w-sm font-display text-2xl leading-snug text-ink sm:text-3xl">„{sample.target}”</p>
+          <div className="px-6 py-7 sm:px-7 sm:py-8">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-faint">Original · illustrative example</p>
+            <p className="mt-3 max-w-sm font-display text-lg leading-snug text-muted sm:text-xl">“{sample.source}”</p>
+            <div className="my-7 flex items-center gap-4"><span className="h-px flex-1 bg-line" /><span className="text-caption text-accent">↓</span><span className="h-px flex-1 bg-line" /></div>
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-accent">Localized for Polish players</p>
+            <p className="mt-3 max-w-sm font-display text-xl leading-snug text-ink sm:text-2xl">„{sample.target}”</p>
           </div>
-          <div className="border-t border-line bg-surface-2/40 px-6 py-5 sm:px-8">
+          <div className="border-t border-line bg-surface-2/50 px-6 py-4 sm:px-7">
             <p className="text-caption leading-relaxed text-muted">A translation should sound like it belongs in the world of the game.</p>
           </div>
         </aside>
       </section>
 
-      <div className="hero-bottom-rule" aria-hidden="true"><span>Language is part of the experience.</span><span>01 / 03</span></div>
+      {/* The right-hand "01 / 03" was decoration -- nothing on the page was
+          ever numbered 02 or 03, so it read as a counter that counted nothing.
+          The rule keeps its caption and closes the hero on its own. */}
+      <div className="hero-bottom-rule" aria-hidden="true"><span>Language is part of the experience.</span></div>
 
       {stats.length > 0 && (
-        <section ref={statsRef} className="mt-20 sm:mt-28" aria-labelledby="about-stats">
+        <section ref={statsRef} className="mt-16 sm:mt-20" aria-labelledby="about-stats">
           <Reveal as="h2" id="about-stats" className="eyebrow">At a glance</Reveal>
           <div className="mt-6 grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             {stats.map((stat, index) => (
-              <Reveal key={stat.id} index={index} className="py-7 sm:px-8 sm:py-9 first:pl-0">
+              <Reveal key={stat.id} index={index} className="py-6 sm:px-8 sm:py-7 first:pl-0">
                 <StatValue value={stat.value} suffix={stat.suffix} active={statsInView} />
                 <span className="meta mt-3 block">{stat.label}</span>
               </Reveal>

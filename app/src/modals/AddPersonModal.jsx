@@ -128,11 +128,11 @@ export default function AddPersonModal({ onClose, onCreated, onToast }) {
       >
         <div className="space-y-5">
           <div className="rounded-xl border border-line bg-surface-2/50 p-4">
-            <p className="text-caption font-semibold uppercase tracking-[0.14em] text-accent">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink">
               Invite code
             </p>
             <div className="mt-3 flex items-center gap-2 rounded-lg border border-accent/25 bg-accent/[0.07] px-3 py-2.5">
-              <code className="min-w-0 flex-1 truncate font-mono text-h3 font-semibold tracking-[0.22em] text-accent-2">
+              <code className="min-w-0 flex-1 truncate text-h3 font-semibold tracking-[0.22em] text-ink">
                 {created.code}
               </code>
               <button

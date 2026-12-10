@@ -170,7 +170,7 @@ export default function PortfolioTab({
 
         <div className="flex flex-wrap items-center gap-3">
           {sorted.length > 0 && (
-            <div role="group" aria-label="Portfolio display" className="inline-flex items-center gap-1 rounded-lg border border-line-strong bg-surface-2/60 p-1">
+            <div role="group" aria-label="Portfolio display" className="flex items-center gap-4">
               {VIEW_MODES.map((mode) => (
                 <button
                   key={mode.id}
@@ -179,7 +179,7 @@ export default function PortfolioTab({
                   aria-label={`${mode.label} view`}
                   aria-pressed={viewMode === mode.id}
                   onClick={() => { setFocusProjectId(null); setViewMode(mode.id); }}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-2 text-caption font-semibold transition-colors ${viewMode === mode.id ? 'bg-accent/15 text-accent' : 'text-muted hover:bg-white/[0.05] hover:text-ink'}`}
+                  className={`-mb-[21px] inline-flex items-center gap-1.5 border-b-2 pb-2 text-caption transition-colors ${viewMode === mode.id ? 'border-ink font-semibold text-ink' : 'border-transparent font-medium text-muted hover:text-ink'}`}
                 >
                   <ViewIcon mode={mode.id} />
                   <span className="hidden sm:inline">{mode.label}</span>
@@ -218,7 +218,7 @@ export default function PortfolioTab({
             ))}
           </div>
         ) : (
-          <div className={viewMode === 'list' ? 'space-y-2.5' : 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'}>
+          <div className={viewMode === 'list' ? 'space-y-2' : 'grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3'}>
             {rows.map((row) => (
               <ProjectIndexItem
                 key={row.project.id}

@@ -210,7 +210,7 @@ export default function ProjectCard({
           />
 
           {project.pinned && (
-            <span className="chip-accent absolute right-3 top-3 z-10 bg-void/70 font-semibold">
+            <span className="absolute right-3 top-3 z-10 border border-transparent bg-ink/85 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-void">
               Pinned
             </span>
           )}
@@ -232,14 +232,14 @@ export default function ProjectCard({
 
         {/* ---- content ---- */}
         <div className="flex min-w-0 flex-1 flex-col gap-3 p-5 lg:gap-4 lg:p-7">
-          <h3 className="font-display text-h2 font-semibold text-ink">{project.title}</h3>
+          <h3 className="font-display text-h2 text-ink">{project.title}</h3>
 
           {project.steamLink && (
             <a
               href={project.steamLink}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex w-fit items-center gap-1.5 text-caption font-semibold text-accent transition-colors duration-250 ease-expo hover:text-accent-2"
+              className="inline-flex w-fit items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-2 transition-colors duration-250 ease-expo hover:decoration-ink"
             >
               Steam Page
               <ExternalLinkIcon />
@@ -287,7 +287,7 @@ export default function ProjectCard({
                 onClick={() => onMove(index, -1)}
                 title="Move earlier"
                 aria-label="Move project earlier"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white/[0.03] text-muted transition-colors duration-250 ease-expo hover:border-accent/40 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-line-strong bg-transparent text-muted transition-colors duration-250 ease-expo hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeftIcon />
               </button>
@@ -298,7 +298,7 @@ export default function ProjectCard({
                 onClick={() => onMove(index, 1)}
                 title="Move later"
                 aria-label="Move project later"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white/[0.03] text-muted transition-colors duration-250 ease-expo hover:border-accent/40 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-line-strong bg-transparent text-muted transition-colors duration-250 ease-expo hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRightIcon />
               </button>

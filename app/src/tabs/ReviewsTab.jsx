@@ -117,20 +117,20 @@ export default function ReviewsTab({ reviews, isAdmin, openCodeModal }) {
         <>
           {summary && (
             <Reveal className="mb-10">
-              <section className="panel relative overflow-hidden" aria-label="Average ratings">
-                <div className="grid gap-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-center">
+              <section className="panel" aria-label="Average ratings">
+                <div className="grid gap-8 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:items-start">
                   <div>
                     <p className="eyebrow">Average rating</p>
 
-                    <div className="mt-3 flex items-end gap-3">
-                      <span className="font-display text-display-2 font-semibold leading-none text-ink">
+                    <div className="mt-3 flex items-baseline gap-2">
+                      <span className="font-display text-display-1 leading-none tabular-nums text-ink">
                         {summary.overall.toFixed(1)}
                       </span>
-                      <span className="pb-1 text-h4 font-medium text-faint">/ 5</span>
+                      <span className="text-h3 text-faint">/ 5</span>
                     </div>
 
                     <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <Stars value={summary.overall} size="lg" />
+                      <Stars value={summary.overall} size="md" />
                       <span className="text-caption text-muted">
                         Based on {summary.contributors}{' '}
                         {summary.contributors === 1 ? 'review' : 'reviews'}
@@ -138,35 +138,36 @@ export default function ReviewsTab({ reviews, isAdmin, openCodeModal }) {
                     </div>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  {/* Four numbers, set as a ruled list. Bars for a 0-5 scale
+                      where every value is 5.0 were four identical lines: they
+                      carried no information and made the panel look mechanical. */}
+                  <dl className="grid gap-x-10 border-t border-line sm:grid-cols-2">
                     {summary.categories.map((entry) => (
-                      <div key={entry.category}>
-                        <div className="flex items-baseline justify-between gap-3">
-                          <span className="text-caption font-medium text-muted">
-                            {entry.category}
-                          </span>
-                          <span className="font-mono text-caption font-semibold text-accent-2">
-                            {entry.average.toFixed(1)}
-                          </span>
-                        </div>
-
-                        <div className="bar-track mt-2">
-                          <div
-                            className="bar-fill"
-                            style={{ width: `${(entry.average / 5) * 100}%` }}
-                          />
-                        </div>
+                      <div
+                        key={entry.category}
+                        className="flex items-baseline justify-between gap-3 border-b border-line py-2.5"
+                      >
+                        <dt className="text-caption text-muted">{entry.category}</dt>
+                        <dd className="text-caption font-semibold tabular-nums text-ink">
+                          {entry.average.toFixed(1)}
+                        </dd>
                       </div>
                     ))}
-                  </div>
+                  </dl>
                 </div>
               </section>
             </Reveal>
           )}
 
-          <div className="columns-1 gap-5 md:columns-2 xl:columns-3">
+          {/* A real grid, not CSS columns.
+              Multi-column balancing is greedy: with `break-inside-avoid` on
+              every card it filled the first column short and dumped the rest
+              into columns two and three, leaving a half-screen hole bottom-left
+              and a container that was 11px shorter than its own content. A grid
+              keeps the reading order left-to-right and every row flat. */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
             {visible.map((review, index) => (
-              <Reveal key={review.id} index={index} className="mb-5 break-inside-avoid">
+              <Reveal key={review.id} index={index}>
                 <ReviewCard review={review} />
               </Reveal>
             ))}

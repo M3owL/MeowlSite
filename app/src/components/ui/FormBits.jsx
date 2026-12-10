@@ -24,12 +24,12 @@ export function ErrorNote({ children }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2.5 text-caption text-red-200"
+      className="flex items-start gap-2.5 border-l-2 border-red-400 bg-red-50 px-3 py-2.5 text-caption text-red-300"
     >
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className="mt-px h-4 w-4 shrink-0 text-red-300"
+        className="mt-px h-4 w-4 shrink-0 text-red-400"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -48,8 +48,8 @@ export function ErrorNote({ children }) {
 export function Section({ title, hint, children }) {
   return (
     <section className="space-y-3">
-      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
-        <h3 className="font-display text-caption font-semibold uppercase tracking-[0.14em] text-accent">
+      <div className="flex items-baseline justify-between gap-3 border-b border-line-strong pb-2">
+        <h3 className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink">
           {title}
         </h3>
         {hint && <span className="shrink-0 text-caption text-faint">{hint}</span>}

@@ -73,7 +73,7 @@ export default function InviteCodeModal({ onClose, onSubmitted, onError }) {
           <div className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-accent/25 bg-accent/10 text-accent shadow-glow-sm"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-sm border border-line-strong bg-surface-2 text-ink"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -121,7 +121,7 @@ export default function InviteCodeModal({ onClose, onSubmitted, onError }) {
               <img
                 src={preview.avatar_url || avatarFallback(preview.nickname)}
                 alt=""
-                className="h-11 w-11 shrink-0 rounded-full border border-line-strong object-cover"
+                className="h-11 w-11 shrink-0 rounded-sm border border-line object-cover"
                 onError={(event) => {
                   event.currentTarget.src = avatarFallback(preview.nickname);
                 }}
@@ -131,7 +131,7 @@ export default function InviteCodeModal({ onClose, onSubmitted, onError }) {
                 <p className="truncate font-display text-body font-semibold text-ink">
                   {preview.nickname}
                 </p>
-                <p className="truncate text-caption font-medium text-accent">{preview.role}</p>
+                <p className="truncate text-caption text-faint">{preview.role}</p>
                 {preview.game_title && (
                   <p className="truncate text-caption text-muted">Game: {preview.game_title}</p>
                 )}

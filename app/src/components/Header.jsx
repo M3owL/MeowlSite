@@ -160,30 +160,30 @@ export default function Header({ activeTab, onTabChange, isAdmin, onLogout }) {
   const { open, label } = BRAND.availability;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-void/95 backdrop-blur-xl">
-      <div className="container-page flex flex-wrap items-center gap-x-4 gap-y-1.5 py-3 lg:min-h-[76px] lg:flex-nowrap">
+    <header className="sticky top-0 z-40 border-b border-line bg-void">
+      <div className="container-page flex flex-wrap items-center gap-x-6 gap-y-1.5 py-3 lg:min-h-[76px] lg:flex-nowrap">
         {/* ------------------------------------------------------------ brand */}
         <div className="order-1 flex min-w-0 items-center">
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
               <span
-                className="relative flex h-2.5 w-2.5 shrink-0"
+                className="relative flex h-2 w-2 shrink-0"
                 title={label}
               >
                 {open && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-accent animate-pulse-ring"
+                    className="absolute inset-0 rounded-full bg-emerald-400/30"
                   />
                 )}
                 <span
                   aria-hidden="true"
-                  className={`relative h-2.5 w-2.5 rounded-full ${open ? 'bg-accent' : 'bg-faint'}`}
+                  className={`relative h-2 w-2 rounded-full ${open ? 'bg-emerald-400' : 'bg-faint'}`}
                 />
                 <span className="sr-only">{label}</span>
               </span>
 
-              <h1 className="truncate font-display text-h3 leading-tight tracking-tight text-ink">{BRAND.name}</h1>
+              <h1 className="truncate font-display text-[1.3rem] leading-none tracking-[-0.01em] text-ink">{BRAND.name}</h1>
             </div>
 
             <p className="hidden truncate text-caption text-faint sm:block">{BRAND.role}</p>
@@ -200,7 +200,7 @@ export default function Header({ activeTab, onTabChange, isAdmin, onLogout }) {
         </div>
 
         {/* --------------------------------------------------------------- nav */}
-        <div className="order-3 w-full min-w-0 lg:order-2 lg:w-auto lg:flex-1">
+        <div className="order-3 w-full min-w-0 lg:order-2 lg:flex lg:w-auto lg:flex-1 lg:justify-end">
           <div className="relative">
             <nav
               ref={navRef}
@@ -213,11 +213,12 @@ export default function Header({ activeTab, onTabChange, isAdmin, onLogout }) {
             >
               {/*
                 Sits behind the buttons (they are `relative`, so they paint on
-                top) and slides between them.
+                top) and slides between them. It is a rule, not a pill: the
+                active section is marked the way a masthead marks one.
               */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-0 top-0 rounded-lg border border-accent/25 bg-accent/10 transition-[transform,width] duration-250 ease-expo"
+                className="pointer-events-none absolute left-0 top-0 border-b-2 border-ink transition-[transform,width] duration-250 ease-expo"
                 style={{
                   width: `${indicator.width}px`,
                   height: `${indicator.height}px`,

@@ -146,7 +146,7 @@ export default function Modal({
 
   return (
     <div
-      className={`fixed inset-0 z-[200] overflow-y-auto bg-ink/45 backdrop-blur-sm transition-opacity duration-250 ease-expo ${
+      className={`fixed inset-0 z-[200] overflow-y-auto bg-ink/35 transition-opacity duration-250 ease-expo ${
         entered && !closing ? 'opacity-100' : 'opacity-0'
       }`}
     >
@@ -163,15 +163,10 @@ export default function Modal({
           aria-labelledby={title ? titleId : undefined}
           aria-label={title ? undefined : 'Dialog'}
           tabIndex={-1}
-          className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full ${maxWidth} flex-col overflow-hidden rounded-xl border border-line bg-surface-2/95 shadow-e4 backdrop-blur-xl transition-[opacity,transform] duration-150 ease-expo sm:max-h-[calc(100dvh-2rem)] ${
-            closing ? 'scale-[0.98] opacity-0' : 'animate-scale-in'
+          className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full ${maxWidth} flex-col overflow-hidden rounded-md border border-line-strong bg-surface shadow-e4 transition-[opacity,transform] duration-150 ease-expo sm:max-h-[calc(100dvh-2rem)] ${
+            closing ? 'scale-[0.99] opacity-0' : 'animate-scale-in'
           }`}
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent"
-          />
-
           <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
             <div className="min-w-0">
               {stringTitle ? (
@@ -189,7 +184,7 @@ export default function Modal({
               type="button"
               onClick={requestClose}
               aria-label="Close"
-              className="-mr-1 -mt-0.5 shrink-0 rounded-md p-1.5 text-muted transition-colors duration-250 ease-expo hover:bg-white/[0.06] hover:text-ink"
+              className="-mr-1 -mt-0.5 shrink-0 rounded-sm p-1.5 text-muted transition-colors duration-250 ease-expo hover:bg-ink/[0.06] hover:text-ink"
             >
               <svg
                 aria-hidden="true"
@@ -210,7 +205,7 @@ export default function Modal({
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
 
           {footer && (
-            <div className="shrink-0 border-t border-line bg-void/40 px-5 py-3.5 sm:px-6">
+            <div className="shrink-0 border-t border-line bg-surface-2/60 px-5 py-3.5 sm:px-6">
               {footer}
             </div>
           )}

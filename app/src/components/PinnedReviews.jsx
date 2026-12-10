@@ -45,7 +45,7 @@ export default function PinnedReviews({ reviews }) {
   const renderCard = (review, idx, fluid) => (
     <li
       key={`${review.id}-${idx}`}
-      className={`flex flex-col gap-2 rounded-lg border border-line bg-surface-2/80 p-3.5 backdrop-blur ${
+      className={`flex flex-col gap-2 border border-line bg-surface p-3.5 ${
         fluid ? 'w-[85%] shrink-0 snap-start' : 'w-72 shrink-0'
       }`}
     >
@@ -54,7 +54,7 @@ export default function PinnedReviews({ reviews }) {
           <img
             src={review.pfp || avatarFallback(review.nickname)}
             alt=""
-            className="h-8 w-8 shrink-0 rounded-full border border-line-strong object-cover"
+            className="h-7 w-7 shrink-0 rounded-sm border border-line object-cover"
             onError={(event) => {
               event.currentTarget.src = avatarFallback(review.nickname);
             }}
@@ -62,7 +62,7 @@ export default function PinnedReviews({ reviews }) {
 
           <div className="min-w-0">
             <p className="truncate text-caption font-semibold text-ink">{review.nickname}</p>
-            <p className="truncate text-caption text-accent">{review.role}</p>
+            <p className="truncate text-caption text-faint">{review.role}</p>
           </div>
         </div>
 
@@ -70,17 +70,19 @@ export default function PinnedReviews({ reviews }) {
       </div>
 
       {review.game_title && (
-        <p className="truncate text-caption font-medium text-faint">Game: {review.game_title}</p>
+        <p className="truncate text-caption text-faint">Game: {review.game_title}</p>
       )}
 
-      <p className="line-clamp-2 text-caption italic text-muted">“{review.text}”</p>
+      {/* Same reason as ProjectIndexItem: the text is clamped to two lines, so
+          a literal closing ” was clipped and left an opening quote hanging. */}
+      <p className="line-clamp-2 font-display text-caption italic leading-snug text-muted">{review.text}</p>
     </li>
   );
 
   return (
     <section
       aria-labelledby={labelId}
-      className="relative z-10 w-full border-t border-line bg-void/70"
+      className="relative z-10 w-full border-t border-line bg-surface-2/40"
     >
       <p
         id={labelId}

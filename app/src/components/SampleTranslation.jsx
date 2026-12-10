@@ -9,12 +9,27 @@ const COPY = {
   correctedLabel: 'After proofreading · Polish',
 };
 
+/**
+ * One column of the specimen. The label is a caption, not a chip: chips read
+ * as metadata on a card, and this is a printed sample with a caption under the
+ * plate.
+ */
 function TextPanel({ label, accent = false, children }) {
   return (
-    <div className={`relative min-w-0 overflow-hidden rounded-xl border p-5 sm:p-6 ${accent ? 'border-accent/30 bg-accent/[0.07] pl-7 sm:pl-8' : 'border-line bg-surface-2/40'}`}>
-      {accent && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-accent-2 to-accent-3" />}
-      <span className={accent ? 'chip-accent' : 'chip'}>{label}</span>
-      <p className={`mt-4 font-display text-h3 leading-snug ${accent ? 'text-ink' : 'text-muted'}`}>{children}</p>
+    <div
+      className={`relative min-w-0 overflow-hidden border p-5 sm:p-6 ${
+        accent ? 'border-line-strong bg-surface-2/50 pl-6 sm:pl-7' : 'border-line bg-surface'
+      }`}
+    >
+      {accent && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-accent" />}
+      <span
+        className={`text-[0.6875rem] font-semibold uppercase tracking-[0.14em] ${
+          accent ? 'text-accent' : 'text-faint'
+        }`}
+      >
+        {label}
+      </span>
+      <p className={`mt-3 font-display text-h3 leading-snug ${accent ? 'text-ink' : 'text-muted'}`}>{children}</p>
     </div>
   );
 }
@@ -23,9 +38,13 @@ function AnnotatedText({ segments, corrected }) {
   return segments.map((segment, index) => {
     if (!segment.changed) return <span key={index}>{segment.text}</span>;
     return corrected ? (
-      <ins key={index} className="rounded-sm bg-emerald-400/15 px-0.5 text-emerald-200 no-underline">{segment.text}</ins>
+      <ins key={index} className="bg-transparent text-emerald-400 underline decoration-emerald-400/40 decoration-1 underline-offset-[3px]">
+        {segment.text}
+      </ins>
     ) : (
-      <del key={index} className="rounded-sm bg-rose-400/10 px-0.5 text-rose-200 decoration-rose-400/70">{segment.text}</del>
+      <del key={index} className="bg-transparent text-accent line-through decoration-accent/50 decoration-1">
+        {segment.text}
+      </del>
     );
   });
 }
@@ -38,7 +57,11 @@ export default function SampleTranslation({ initialSampleId = SAMPLES[0]?.id }) 
 
   return (
     <div>
-      <div role="tablist" aria-label={COPY.tablistLabel} className="inline-flex flex-wrap gap-1 rounded-full border border-line-strong bg-surface-2/70 p-1">
+      <div
+        role="tablist"
+        aria-label={COPY.tablistLabel}
+        className="flex flex-wrap items-center gap-5 border-b border-line-strong"
+      >
         {SAMPLES.map((sample) => (
           <button
             key={sample.id}
@@ -48,7 +71,11 @@ export default function SampleTranslation({ initialSampleId = SAMPLES[0]?.id }) 
             aria-selected={sample.id === active.id}
             aria-controls={`sample-panel-${sample.id}`}
             onClick={() => setActiveId(sample.id)}
-            className={`rounded-full px-4 py-2 text-caption font-semibold transition-colors duration-250 ease-expo ${sample.id === active.id ? 'bg-accent/15 text-accent shadow-hairline' : 'text-muted hover:text-ink'}`}
+            className={`-mb-px border-b-2 pb-2.5 text-caption transition-colors duration-250 ease-expo ${
+              sample.id === active.id
+                ? 'border-ink font-semibold text-ink'
+                : 'border-transparent font-medium text-muted hover:text-ink'
+            }`}
           >
             {sample.label}
           </button>
@@ -63,9 +90,9 @@ export default function SampleTranslation({ initialSampleId = SAMPLES[0]?.id }) 
               <TextPanel label={COPY.machineLabel}><AnnotatedText segments={active.machine} corrected={false} /></TextPanel>
               <TextPanel label={COPY.correctedLabel} accent><AnnotatedText segments={active.corrected} corrected /></TextPanel>
             </div>
-            <div className="rounded-xl border border-line bg-surface/60 p-5 sm:p-6">
-              <p className="text-caption font-semibold uppercase tracking-wide text-accent">What changed</p>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-body text-muted">
+            <div className="border-t border-line pt-5">
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink">What changed</p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-body text-muted marker:text-line-strong">
                 {active.changes.map((change) => <li key={change}>{change}</li>)}
               </ul>
             </div>
@@ -78,11 +105,11 @@ export default function SampleTranslation({ initialSampleId = SAMPLES[0]?.id }) 
             </div>
 
             {active.note && (
-              <div className="rounded-xl border border-line bg-surface/60 p-5 sm:p-6">
-                <p className="text-caption font-semibold uppercase tracking-wide text-accent">
+              <div className="border-t border-line pt-5">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink">
                   Why this reads the way it does
                 </p>
-                <p className="mt-3 text-body text-muted">{active.note}</p>
+                <p className="mt-3 max-w-3xl text-body text-muted">{active.note}</p>
               </div>
             )}
           </div>

@@ -97,7 +97,7 @@ export default function GenerateCodeModal({ onClose, onCreated, onError, onToast
           <div className="space-y-4">
             <Field label="Avatar" hint="Optional. Shown on the feedback card.">
               <div className="flex items-center gap-3">
-                <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-surface-2 text-faint">
+                <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-sm border border-line bg-surface-2 text-faint">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
                   ) : (

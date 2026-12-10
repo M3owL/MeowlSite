@@ -198,12 +198,9 @@ function CardIcon({ className = '', size = 20 }) {
 
 function AvailabilityDot({ open }) {
   return (
-    <span className="relative flex h-2.5 w-2.5 shrink-0">
-      {open ? (
-        <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-emerald-400" />
-      ) : null}
+    <span className="relative flex h-2 w-2 shrink-0">
       <span
-        className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
+        className={`relative inline-flex h-2 w-2 rounded-full ${
           open ? 'bg-emerald-400' : 'bg-faint'
         }`}
       />
@@ -242,24 +239,18 @@ export default function ContactTab({ onToast }) {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-14 sm:space-y-20">
+    <div className="mx-auto max-w-6xl space-y-14 sm:space-y-20">
       {/* ------------------------------------------------------------ header */}
-      <header className="relative">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute left-1/2 top-[-5rem] h-64 w-[36rem] -translate-x-1/2 rounded-full bg-accent/15 blur-3xl" />
-        </div>
-
-        <div className="relative">
-          <Reveal as="p" className="eyebrow">
-            {COPY.eyebrow}
-          </Reveal>
-          <Reveal as="h2" index={1} className="mt-4 text-display-2">
-            {CONTACT.heading}
-          </Reveal>
-          <Reveal as="p" index={2} className="lead mt-5 max-w-2xl">
-            {CONTACT.intro}
-          </Reveal>
-        </div>
+      <header className="border-b border-line-strong pb-8">
+        <Reveal as="p" className="eyebrow">
+          {COPY.eyebrow}
+        </Reveal>
+        <Reveal as="h2" index={1} className="mt-4 max-w-2xl text-h1">
+          {CONTACT.heading}
+        </Reveal>
+        <Reveal as="p" index={2} className="lead mt-4 max-w-2xl">
+          {CONTACT.intro}
+        </Reveal>
       </header>
 
       {/* ---------------------------------------------------------- channels */}
@@ -273,13 +264,13 @@ export default function ContactTab({ onToast }) {
             <Reveal
               key={channel.id}
               index={index}
-              className="card-interactive lift flex flex-col p-6"
+              className="card-interactive flex flex-col p-6"
             >
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line-strong bg-surface-3/70 text-accent">
-                  {channel.id === 'email' ? <MailIcon /> : <DiscordIcon />}
+              <div className="flex items-center gap-2.5 border-b border-line pb-3">
+                <span className="text-ink">
+                  {channel.id === 'email' ? <MailIcon size={16} /> : <DiscordIcon size={16} />}
                 </span>
-                <span className="text-caption font-semibold uppercase tracking-wide text-muted">
+                <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-faint">
                   {channel.label}
                 </span>
               </div>
@@ -288,16 +279,16 @@ export default function ContactTab({ onToast }) {
                 <>
                   <a
                     href={channel.href}
-                    className="mt-5 break-all font-display text-h4 font-semibold text-ink transition-colors duration-250 ease-expo hover:text-accent"
+                    className="mt-4 break-all font-display text-h3 text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-250 ease-expo hover:decoration-accent hover:text-accent"
                   >
                     {channel.value}
                   </a>
                   {channel.id === 'email' && (
-                    <div className="mt-5 border-t border-line pt-4">
+                    <div className="mt-4 border-t border-line pt-3">
                       <p className="text-caption text-faint">Alternative email</p>
                       <a
                         href={`mailto:${CONTACT.alternateEmail}`}
-                        className="mt-1 block break-all text-body text-muted transition-colors duration-250 ease-expo hover:text-accent"
+                        className="mt-1 block break-all text-body text-muted transition-colors duration-250 ease-expo hover:text-ink"
                       >
                         {CONTACT.alternateEmail}
                       </a>
@@ -306,7 +297,7 @@ export default function ContactTab({ onToast }) {
                 </>
               ) : (
                 <>
-                  <span className="mt-5 break-all font-display text-h4 font-semibold text-ink">
+                  <span className="mt-4 break-all font-display text-h3 text-ink">
                     {channel.value}
                   </span>
 
@@ -335,51 +326,47 @@ export default function ContactTab({ onToast }) {
           <ul className="mt-5 space-y-3.5">
             {COPY.sendList.map((item, index) => (
               <Reveal key={item} as="li" index={index} className="flex gap-3 text-body text-muted">
-                <CheckIcon className="mt-1.5 shrink-0 text-accent" />
+                <CheckIcon className="mt-1.5 shrink-0 text-ink" />
                 <span>{item}</span>
               </Reveal>
             ))}
           </ul>
         </section>
 
-        <aside className="space-y-4">
-          <Reveal className="flex gap-3 rounded-xl border border-line bg-surface-2/40 p-5">
-            <ClockIcon className="mt-0.5 shrink-0 text-accent" />
+        <aside className="space-y-5">
+          <Reveal className="flex gap-3 border-t border-line-strong pt-4">
+            <ClockIcon className="mt-0.5 shrink-0 text-faint" />
             <div>
-              <h3 className="text-caption font-semibold text-ink">{COPY.responseLabel}</h3>
-              <p className="meta mt-1">{CONTACT.responseTime}</p>
+              <h3 className="text-caption font-semibold uppercase tracking-[0.1em] text-ink">{COPY.responseLabel}</h3>
+              <p className="meta mt-1.5">{CONTACT.responseTime}</p>
             </div>
           </Reveal>
 
-          <Reveal index={1} className="flex gap-3 rounded-xl border border-line bg-surface-2/40 p-5">
-            <GlobeIcon className="mt-0.5 shrink-0 text-accent" />
+          <Reveal index={1} className="flex gap-3 border-t border-line pt-4">
+            <GlobeIcon className="mt-0.5 shrink-0 text-faint" />
             <div>
-              <h3 className="text-caption font-semibold text-ink">{COPY.timezoneLabel}</h3>
-              <p className="meta mt-1">{CONTACT.timezone}</p>
+              <h3 className="text-caption font-semibold uppercase tracking-[0.1em] text-ink">{COPY.timezoneLabel}</h3>
+              <p className="meta mt-1.5">{CONTACT.timezone}</p>
             </div>
           </Reveal>
 
-          <Reveal index={2} className="flex gap-3 rounded-xl border border-line bg-surface-2/40 p-5">
-            <CardIcon className="mt-0.5 shrink-0 text-accent" />
+          <Reveal index={2} className="flex gap-3 border-t border-line pt-4">
+            <CardIcon className="mt-0.5 shrink-0 text-faint" />
             <div>
-              <h3 className="text-caption font-semibold text-ink">{COPY.paymentLabel}</h3>
-              <p className="meta mt-1">{CONTACT.payment}</p>
+              <h3 className="text-caption font-semibold uppercase tracking-[0.1em] text-ink">{COPY.paymentLabel}</h3>
+              <p className="meta mt-1.5">{CONTACT.payment}</p>
             </div>
           </Reveal>
 
           <Reveal
             index={3}
-            className={`rounded-xl border p-5 ${
-              BRAND.availability.open
-                ? 'border-emerald-400/25 bg-emerald-400/[0.06]'
-                : 'border-line bg-surface-2/40'
-            }`}
+            className="border-t border-line pt-4"
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <AvailabilityDot open={BRAND.availability.open} />
-              <h3 className="text-caption font-semibold text-ink">{BRAND.availability.label}</h3>
+              <h3 className="text-caption font-semibold uppercase tracking-[0.1em] text-ink">{BRAND.availability.label}</h3>
             </div>
-            <p className="meta mt-2">{BRAND.availability.note}</p>
+            <p className="meta mt-1.5">{BRAND.availability.note}</p>
           </Reveal>
         </aside>
       </div>
