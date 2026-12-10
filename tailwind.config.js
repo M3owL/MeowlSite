@@ -89,8 +89,11 @@ export default {
       },
 
       fontFamily: {
-        // Source Sans 3: a text grotesque drawn for interface and body copy.
-        // Neutral without being Inter, and it shares a designer with the serif.
+        // One family, no second voice. Source Sans 3 is a humanist text
+        // grotesque with even stroke weight, which is what makes it restful
+        // at 68px on a dark ground: the serif it replaced had hairline
+        // strokes, and light hairline strokes on near-black bloom badly
+        // enough to read as a blur.
         sans: [
           '"Source Sans 3"',
           'ui-sans-serif',
@@ -101,15 +104,18 @@ export default {
           'Arial',
           'sans-serif',
         ],
-        // Source Serif 4 is an editorial text face with a real optical-size
-        // axis. At 64px it reads as a book title, not a startup headline --
-        // which is the whole point of setting the display in it.
+        // `display` stays as a key so `font-display` keeps resolving across
+        // the components; hierarchy now comes from weight, size and tracking
+        // rather than from a change of face.
         display: [
-          '"Source Serif 4"',
-          'Iowan Old Style',
-          'Georgia',
-          'Times New Roman',
-          'serif',
+          '"Source Sans 3"',
+          'ui-sans-serif',
+          'system-ui',
+          '-apple-system',
+          'Segoe UI',
+          'Helvetica Neue',
+          'Arial',
+          'sans-serif',
         ],
         // Mono is retired as a *typeface* but not as a class name: `font-mono`
         // is scattered through the app for figures and dates. It now resolves
@@ -126,14 +132,16 @@ export default {
         ],
       },
 
-      // Fluid scale, tightened. Headlines step down rather than shout.
+      // Fluid scale, tightened. Headlines step down rather than shout. A
+      // grotesque needs more negative tracking than a serif at the same size,
+      // otherwise the display sizes read as loose.
       fontSize: {
-        'display-1': ['clamp(2.5rem, 4.6vw, 4rem)', { lineHeight: '1.04', letterSpacing: '-0.022em' }],
-        'display-2': ['clamp(1.75rem, 3vw, 2.5rem)', { lineHeight: '1.12', letterSpacing: '-0.018em' }],
-        h1: ['clamp(1.625rem, 2.4vw, 2.125rem)', { lineHeight: '1.18', letterSpacing: '-0.014em' }],
-        h2: ['clamp(1.375rem, 1.9vw, 1.625rem)', { lineHeight: '1.24', letterSpacing: '-0.012em' }],
-        h3: ['1.1875rem', { lineHeight: '1.35', letterSpacing: '-0.008em' }],
-        h4: ['1rem', { lineHeight: '1.45' }],
+        'display-1': ['clamp(2.5rem, 4.6vw, 4rem)', { lineHeight: '1.05', letterSpacing: '-0.032em' }],
+        'display-2': ['clamp(1.75rem, 3vw, 2.5rem)', { lineHeight: '1.14', letterSpacing: '-0.026em' }],
+        h1: ['clamp(1.625rem, 2.4vw, 2.125rem)', { lineHeight: '1.2', letterSpacing: '-0.021em' }],
+        h2: ['clamp(1.375rem, 1.9vw, 1.625rem)', { lineHeight: '1.26', letterSpacing: '-0.018em' }],
+        h3: ['1.1875rem', { lineHeight: '1.35', letterSpacing: '-0.012em' }],
+        h4: ['1rem', { lineHeight: '1.45', letterSpacing: '-0.006em' }],
         'body-lg': ['1.0625rem', { lineHeight: '1.72' }],
         body: ['0.9375rem', { lineHeight: '1.68' }],
         caption: ['0.8125rem', { lineHeight: '1.55' }],

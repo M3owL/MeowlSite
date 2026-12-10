@@ -86,7 +86,7 @@ export default function ProjectIndexItem({ project, reviews = [], view, onExpand
                     {/* No literal quote marks. The text is clamped to two
                         lines, so a closing ” was being clipped and the card
                         showed an opening quote that never closed. The italic
-                        serif plus the attribution under it already say
+                        setting plus the attribution under it already say
                         "quotation" without the broken punctuation. */}
                     <p className="line-clamp-2 font-display text-caption italic leading-snug text-muted">
                       {review.text}

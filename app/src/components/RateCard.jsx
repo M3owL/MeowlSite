@@ -5,11 +5,12 @@ import { RATE_NOTES, RATES } from '../lib/constants';
  *
  * The accent border, the tinted header and the tinted footer were three
  * separate emphasis treatments competing inside one 380px box. A ruled table
- * with the figures in the serif does the same job with one device: the rules.
+ * with the figures set large and tabular does the same job with one device:
+ * the rules.
  */
 export default function RateCard({ onNavigate }) {
   return (
-    <section className="overflow-hidden rounded-md border border-line-strong bg-surface" aria-labelledby="services-rates">
+    <section className="overflow-hidden border border-line-strong bg-surface" aria-labelledby="services-rates">
       <div className="border-b border-line-strong px-6 py-4 sm:px-7">
         <p className="eyebrow">Rates at a glance</p>
         <h3 id="services-rates" className="mt-2 text-h3 font-semibold">A clear starting point.</h3>

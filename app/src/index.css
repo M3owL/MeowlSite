@@ -63,15 +63,15 @@
     font-feature-settings: 'kern' 1, 'liga' 1;
   }
 
-  /* A serif headline wants air between the lines and almost no negative
-     tracking -- pull it tighter than -0.02em and the letters collide. */
+  /* A grotesque headline needs weight to hold at 60px on a dark ground, and
+     it takes more negative tracking than a serif did at the same size. */
   h1,
   h2,
   h3,
   h4 {
-    @apply font-display font-normal text-ink;
+    @apply font-display font-semibold text-ink;
     text-wrap: balance;
-    font-feature-settings: 'kern' 1, 'liga' 1, 'dlig' 1;
+    font-feature-settings: 'kern' 1, 'liga' 1;
   }
 
   p {
@@ -504,26 +504,25 @@
 
   .hero-title {
     margin-top: 1.75rem;
-    font-size: clamp(2.6rem, 5vw, 4.25rem);
-    line-height: 1.02;
-    letter-spacing: -.024em;
-    font-weight: 400;
+    font-size: clamp(2.5rem, 4.8vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -.034em;
+    font-weight: 600;
   }
 
-  /* The second line is set in italic, not in another colour alone -- the
-     change of voice is typographic, which is what a real editor would do. */
+  /* The second line carries the accent colour and nothing else. An italic
+     grotesque at 64px looks like a slipped style, not a change of voice. */
   .hero-title-accent {
     color: var(--accent);
-    font-style: italic;
   }
 
   .hero-subtitle {
     margin-top: 1.75rem;
     color: var(--ink);
-    font-family: theme('fontFamily.display');
-    font-size: clamp(1.15rem, 1.7vw, 1.4rem);
-    line-height: 1.4;
-    font-weight: 400;
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    line-height: 1.45;
+    font-weight: 500;
+    letter-spacing: -.012em;
   }
 
   .hero-proof {
